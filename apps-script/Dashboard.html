@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16212a;--panel:#203039;--line:#34495a;--stone:#ece6d8;--muted:#a7b3b9;--brass:#d6aa52;--sky:#86b9cc;--g:#6fbf73;--y:#e0b84a;--r:#e07a6a;
+  --display:"Cinzel",Georgia,serif;--body:"Source Sans 3","Segoe UI",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--stone);font-family:var(--body);font-size:15px;padding:28px 32px 60px}
+h1{font-family:var(--display);color:var(--brass);font-size:26px;letter-spacing:.02em}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:10px}
+.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top .sub{color:var(--muted)}
+.top .sp{flex:1}
+button,input{font:inherit;color:var(--stone)}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--brass)}
+input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:220px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13px}
+.units{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-bottom:22px}
+.unit{font-size:12px;color:var(--muted);text-align:center}
+.unit .stack{height:70px;display:flex;flex-direction:column-reverse;border-radius:6px;overflow:hidden;background:#1b2832;margin-bottom:6px}
+.unit .stack div{width:100%}
+.unit b{display:block;color:var(--stone);font-size:13px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:8px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+th.ns{cursor:default}
+th .ar{color:var(--brass)}
+td{padding:9px 8px;border-bottom:1px solid #26353f;vertical-align:middle;font-variant-numeric:tabular-nums}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#1c2a33}
+tr.row.open td{background:#1c2a33}
+.bar{width:90px;height:7px;border-radius:4px;background:#2a3a45;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar i{display:block;height:100%;background:var(--brass)}
+.lights{display:flex;gap:3px}
+.lt{width:14px;height:14px;border-radius:3px;background:#2a3a45}
+.lt[data-v="3"]{background:var(--g)}.lt[data-v="2"]{background:var(--y)}.lt[data-v="1"]{background:var(--r)}
+.muted{color:var(--muted)}
+.stale{color:var(--r)}
+.detail td{background:#18252e;padding:16px 18px}
+.dgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}
+.acts td{padding:5px 8px;border-bottom:1px solid #26353f;font-size:14px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.p3{background:#2f4a33;color:#bfe8c1}.p2{background:#4d4228;color:#f0d690}.p1{background:#4e2f2b;color:#f3bcb2}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:12px;padding:2px 7px;border-radius:5px;background:#2a3a45;color:var(--muted)}
+.chip.on{background:#4a3d22;color:var(--brass)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.legend span{display:flex;align-items:center;gap:5px}
+#err{color:var(--r);margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Semester 1 Review · Student Progress</h1>
+  <span class="sub" id="updated"></span>
+  <span class="sp"></span>
+  <input id="q" placeholder="Search students" aria-label="Search students">
+  <button id="refresh">Refresh</button>
+</div>
+<div id="err"></div>
+<div class="stats">
+  <div class="card stat"><b id="sN">–</b><span>students</span></div>
+  <div class="card stat"><b id="sToday">–</b><span>active in the last 24 hours</span></div>
+  <div class="card stat"><b id="sQuiz">–</b><span>average best quiz score</span></div>
+  <div class="card stat"><b id="sSlides">–</b><span>average slides visited</span></div>
+</div>
+<h2>How confident the class feels, by unit</h2>
+<div class="legend"><span><i class="lt" data-v="3"></i>Confident</span><span><i class="lt" data-v="2"></i>Getting there</span><span><i class="lt" data-v="1"></i>Shaky</span><span><i class="lt"></i>Not rated</span></div>
+<div class="units" id="units"></div>
+<h2>Students <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· click a row for detail</span></h2>
+<div class="card" style="padding:4px 8px">
+<table>
+  <thead><tr>
+    <th data-k="name">Name</th>
+    <th data-k="last">Last active</th>
+    <th data-k="slides">Slides</th>
+    <th data-k="conf" title="Self-rated confidence, units 1 to 10">Confidence U1–U10</th>
+    <th data-k="known">Flashcards</th>
+    <th data-k="quizBest">Quiz best</th>
+    <th data-k="quizLast">Quiz last</th>
+    <th data-k="acts" title="Percent correct on the first try across checks, ordering, sorting and matching">Activities</th>
+  </tr></thead>
+  <tbody id="tb"></tbody>
+</table>
+</div>
+
+<script>
+var UNITS=['Ikigai','Teams','Amor Fati','Problem Solving 101','Moonshot Thinking','Memento Mori','PDSA Cycle','Premeditatio Malorum','Kintsugi','Archery'];
+var data=[],sortK='last',sortDir=-1,open={};
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ago(t){if(!t)return'—';var s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' hr ago';var d=Math.round(s/86400);return d+(d===1?' day ago':' days ago')}
+function actsOf(r){var a=(r.detail&&r.detail.acts)||{},got=0,tot=0,n=0;Object.keys(a).forEach(function(k){var x=a[k];if(x.total){got+=x.first/x.total;n++;}});return n?{pct:Math.round(got/n*100),n:n}:null}
+function confScore(r){var v=r.conf.filter(function(x){return x}),s=0;v.forEach(function(x){s+=x});return v.length?s/v.length:0}
+function key(r){switch(sortK){case'name':return r.name.toLowerCase();case'conf':return confScore(r);case'acts':var a=actsOf(r);return a?a.pct:-1;default:var v=r[sortK];return v===''||v==null?-1:v}}
+
+function render(){
+  var q=$('#q').value.trim().toLowerCase();
+  var rows=data.filter(function(r){return!q||r.name.toLowerCase().indexOf(q)>=0});
+  rows.sort(function(a,b){var x=key(a),y=key(b);return(x<y?-1:x>y?1:0)*sortDir});
+  document.querySelectorAll('th[data-k]').forEach(function(th){var t=th.textContent.replace(/ [▲▼]$/,'');th.innerHTML=esc(t)+(th.dataset.k===sortK?' <span class="ar">'+(sortDir>0?'▲':'▼')+'</span>':'')});
+
+  // stats
+  var day=Date.now()-86400000,qb=data.filter(function(r){return r.quizBest!==''&&r.quizBest!=null});
+  $('#sN').textContent=data.length;
+  $('#sToday').textContent=data.filter(function(r){return r.last>day}).length;
+  $('#sQuiz').textContent=qb.length?(qb.reduce(function(s,r){return s+r.quizBest},0)/qb.length).toFixed(1)+' / '+(qb[0].quizTotal||15):'—';
+  $('#sSlides').textContent=data.length?Math.round(data.reduce(function(s,r){return s+(r.slides||0)},0)/data.length)+' / '+(data[0].slidesTotal||'?'):'—';
+
+  // units
+  $('#units').innerHTML=UNITS.map(function(u,i){var c=[0,0,0,0];data.forEach(function(r){c[r.conf[i]||0]++});var n=data.length||1;
+    return'<div class="unit" title="'+esc(u)+': '+c[3]+' confident, '+c[2]+' getting there, '+c[1]+' shaky, '+c[0]+' not rated"><div class="stack">'+
+      '<div style="height:'+c[1]/n*100+'%;background:var(--r)"></div><div style="height:'+c[2]/n*100+'%;background:var(--y)"></div><div style="height:'+c[3]/n*100+'%;background:var(--g)"></div>'+
+      '</div><b>'+(i+1)+'</b>'+esc(u)+(c[1]?'<br><span style="color:var(--r)">'+c[1]+' shaky</span>':'')+'</div>'}).join('');
+
+  // table
+  if(!rows.length){$('#tb').innerHTML='<tr><td colspan="8" class="empty">'+(data.length?'No students match your search.':'No progress yet. Students show up here after they type their name on the review lab.')+'</td></tr>';return}
+  $('#tb').innerHTML=rows.map(function(r){
+    var a=actsOf(r),sp=r.slidesTotal?r.slides/r.slidesTotal*100:0,kp=r.fcTotal?r.known/r.fcTotal*100:0;
+    var h='<tr class="row'+(open[r.sid]?' open':'')+'" data-sid="'+esc(r.sid)+'">'+
+      '<td><b>'+esc(r.name)+'</b></td>'+
+      '<td class="'+(r.last&&r.last<Date.now()-3*86400000?'stale':'')+'">'+ago(r.last)+'</td>'+
+      '<td><span class="bar"><i style="width:'+sp+'%"></i></span>'+r.slides+'/'+(r.slidesTotal||'?')+'</td>'+
+      '<td><div class="lights">'+r.conf.map(function(v,i){return'<i class="lt" data-v="'+(v||0)+'" title="'+(i+1)+'. '+esc(UNITS[i])+'"></i>'}).join('')+'</div></td>'+
+      '<td><span class="bar"><i style="width:'+kp+'%"></i></span>'+r.known+(r.fcTotal?'/'+r.fcTotal:'')+'</td>'+
+      '<td>'+(r.quizBest===''?'<span class="muted">—</span>':'<b>'+r.quizBest+'</b>/'+r.quizTotal)+'</td>'+
+      '<td>'+(r.quizLast===''?'<span class="muted">—</span>':r.quizLast+'/'+r.quizTotal+' <span class="muted">('+r.quizAttempts+(r.quizAttempts==1?' try':' tries')+')</span>')+'</td>'+
+      '<td>'+(a?a.pct+'% <span class="muted">first try · '+a.n+' done</span>':'<span class="muted">—</span>')+'</td></tr>';
+    if(open[r.sid])h+='<tr class="detail"><td colspan="8">'+detail(r)+'</td></tr>';
+    return h}).join('');
+}
+
+function detail(r){
+  var d=r.detail||{},acts=d.acts||{},ks=Object.keys(acts).sort(function(a,b){return(acts[a].t||0)-(acts[b].t||0)});
+  var at=ks.length?'<table class="acts"><tr><th class="ns">Slide</th><th class="ns">Activity</th><th class="ns">First try</th><th class="ns">Best</th><th class="ns">Tries</th></tr>'+ks.map(function(k){var x=acts[k];
+    var p=x.total?x.first/x.total:0,cls=p>=.99?'p3':p>=.5?'p2':'p1';
+    return'<tr><td>'+esc(x.title)+'</td><td class="muted">'+esc(x.kind)+'</td><td><span class="pill '+cls+'">'+x.first+'/'+x.total+'</span></td><td>'+x.best+'/'+x.total+'</td><td>'+x.tries+'</td></tr>'}).join('')+'</table>'
+    :'<p class="muted">No activities checked yet.</p>';
+  var seen={};(d.slides||[]).forEach(function(s){seen[s]=1});
+  var all=['title','home','sum','u1','u1b','u2','u3','u3b','u3c','u4','u4b','u4c','u5','u5b','u6','u6b','u6c','u7','u7b','u7c','u7d','u8','u8b','u9','u9b','u9c','u9d','u10','u10b','fc','mix','who','conn','plan','rubric','quiz','end'];
+  var shaky=r.conf.map(function(v,i){return v==1?UNITS[i]:null}).filter(Boolean);
+  return'<div class="dgrid"><div><h2>Activities</h2>'+at+'</div><div>'+
+    '<h2>Slides visited</h2><div class="chips" style="margin-bottom:16px">'+all.map(function(s){return'<span class="chip'+(seen[s]?' on':'')+'">'+s+'</span>'}).join('')+'</div>'+
+    '<h2>Marked shaky</h2><p style="margin-bottom:16px">'+(shaky.length?esc(shaky.join(', ')):'<span class="muted">None</span>')+'</p>'+
+    (d.conn?'<h2>Connections found</h2><p style="margin-bottom:16px">'+d.conn[0]+' of '+d.conn[1]+'</p>':'')+
+    '<h2>Last seen on</h2><p style="margin-bottom:16px">'+esc(d.lastSlideTitle||r.lastSlide||'—')+'</p>'+
+    '<p class="muted" style="font-size:13px">First seen '+(r.first?new Date(r.first).toLocaleString():'—')+'</p>'+
+    '<p style="margin-top:12px"><button data-rm="'+esc(r.sid)+'">Remove this student</button></p>'+
+    '</div></div>';
+}
+
+function load(){
+  $('#refresh').textContent='Loading…';
+  google.script.run.withSuccessHandler(function(d){data=d||[];$('#err').textContent='';$('#refresh').textContent='Refresh';$('#updated').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});render()})
+    .withFailureHandler(function(e){$('#err').textContent='Could not load progress: '+e.message;$('#refresh').textContent='Refresh'}).getProgress();
+}
+document.querySelector('thead').onclick=function(e){var th=e.target.closest('th[data-k]');if(!th)return;if(sortK===th.dataset.k)sortDir=-sortDir;else{sortK=th.dataset.k;sortDir=th.dataset.k==='name'?1:-1}render()};
+$('#tb').onclick=function(e){var rm=e.target.closest('[data-rm]');
+  if(rm){var r=data.filter(function(x){return x.sid===rm.dataset.rm})[0];if(r&&confirm('Remove '+r.name+' from the dashboard? Their row is deleted from the sheet. If they keep using the lab, they will reappear.'))google.script.run.withSuccessHandler(load).removeStudent(r.sid);return}
+  var tr=e.target.closest('tr.row');if(!tr)return;open[tr.dataset.sid]=!open[tr.dataset.sid];render()};
+$('#q').oninput=render;$('#refresh').onclick=load;
+load();setInterval(load,60000);
+</script>
+</body>
+</html>
