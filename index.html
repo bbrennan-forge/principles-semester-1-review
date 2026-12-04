@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semester 1 Review Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: fixed 1280x720 stage scaled to fit; one idea per slide, left-aligned, brass marks what you control */
+  --ink:#16212a;      /* background */
+  --panel:#203039;    /* cards */
+  --line:#34495a;     /* rules */
+  --stone:#ece6d8;    /* text */
+  --muted:#a7b3b9;    /* secondary text */
+  --brass:#d6aa52;    /* accent: in your control */
+  --sky:#86b9cc;      /* secondary: outside your control */
+  --display:"Cinzel", "Trajan Pro", Georgia, serif;
+  --body:"Source Sans 3", "Segoe UI", Arial, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--stone);font-family:var(--body);overflow:hidden}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform-origin:center center}
+.thumb{display:contents}
+body.ov #viewport{overflow:auto}
+body.ov #stage{position:static;transform:none!important;width:auto;height:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw),1fr));gap:20px;padding:24px 24px 80px}
+body.ov .thumb{display:block;position:relative;width:var(--tw);height:calc(var(--tw)*0.5625);overflow:hidden;border-radius:6px;border:2px solid var(--line);cursor:pointer}
+body.ov .thumb:hover,body.ov .thumb.cur{border-color:var(--brass)}
+body.ov .thumb .slide{display:flex;width:1280px;height:720px;inset:auto;left:0;top:0;transform:scale(calc(var(--tw) / 1280px));transform-origin:0 0;pointer-events:none}
+body.ov .thumb::after{content:attr(data-n);position:absolute;right:8px;bottom:6px;font-size:13px;color:var(--muted);background:var(--ink);padding:1px 7px;border-radius:999px}
+body.ov #progress{display:none}
+.slide{position:absolute;inset:0;padding:60px 80px 92px;display:none;flex-direction:column;gap:24px;background:var(--ink)}
+.slide.active{display:flex}
+h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;letter-spacing:.02em}
+h1{font-size:68px;line-height:1.08}
+h2{font-size:44px;line-height:1.12}
+h3{font-size:24px;color:var(--brass)}
+p,li{font-size:26px;line-height:1.4;max-width:62ch}
+.eyebrow{font-family:var(--body);font-weight:700;font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+.muted{color:var(--muted)}
+.small{font-size:20px}
+.brass{color:var(--brass)}
+.sky{color:var(--sky)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:32px;flex:1}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.card{background:var(--panel);border-radius:10px;padding:24px 26px;display:flex;flex-direction:column;gap:12px}
+.card p,.card li{font-size:21px}
+.card.brassedge{border-top:4px solid var(--brass)}
+.card.skyedge{border-top:4px solid var(--sky)}
+ul,ol{padding-left:1.2em;display:flex;flex-direction:column;gap:10px}
+.quote{font-family:var(--display);font-size:38px;line-height:1.3;max-width:28ch;text-wrap:balance}
+.cite{font-size:20px;color:var(--muted)}
+.center{justify-content:center}
+.footer{position:absolute;left:80px;right:80px;bottom:26px;display:flex;justify-content:space-between;font-size:15px;color:var(--muted);letter-spacing:.06em}
+.agenda{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+.agenda div{display:grid;grid-template-columns:150px 1fr 110px;padding:12px 0;border-bottom:1px solid var(--line);font-size:23px;align-items:baseline}
+.agenda .t{font-variant-numeric:tabular-nums;color:var(--brass);font-weight:700}
+.agenda .m{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 20px;font-size:21px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:var(--panel);border-radius:10px;padding:16px 20px;display:flex;gap:14px;align-items:baseline}
+.step b{font-family:var(--display);color:var(--brass);font-size:26px;min-width:28px}
+.step span{font-size:20px;line-height:1.35}
+.road{display:grid;grid-template-columns:repeat(6,1fr);gap:0;position:relative;margin-top:24px}
+.road::before{content:"";position:absolute;top:22px;left:8%;right:8%;height:3px;background:var(--line)}
+.stop{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;position:relative;padding:0 8px}
+.dot{width:46px;height:46px;border-radius:50%;background:var(--panel);border:3px solid var(--line);display:grid;place-items:center;font-family:var(--display);font-weight:700}
+.stop.now .dot{border-color:var(--brass);background:var(--brass);color:var(--ink)}
+.stop strong{font-size:20px}
+.stop span{font-size:17px;color:var(--muted);line-height:1.3}
+svg text{font-family:var(--body)}
+.head svg{width:100%;height:150px}
+.head{align-items:center;text-align:center}
+.head h3{font-size:20px}
+.head p{font-size:17px}
+.timer{display:flex;align-items:center;gap:14px;background:var(--panel);border-radius:999px;padding:8px 10px 8px 24px;align-self:flex-start}
+.timer output{font-family:var(--display);font-size:34px;font-variant-numeric:tabular-nums;min-width:110px}
+.timer.done output{color:var(--brass)}
+button{font-family:var(--body);font-size:17px;font-weight:700;border:1px solid var(--line);background:var(--ink);color:var(--stone);border-radius:999px;padding:9px 18px;cursor:pointer}
+button:hover{border-color:var(--brass)}
+button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1}
+.field{border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.field b{font-size:18px;color:var(--brass)}
+.field i{font-size:16px;color:var(--muted);font-style:normal}
+.box{flex:1;border:1px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--muted);font-size:16px}
+.check li{list-style:none;position:relative;padding-left:40px;font-size:23px}
+.check li::before{content:"";position:absolute;left:0;top:6px;width:24px;height:24px;border:2px solid var(--brass);border-radius:4px}
+.breath{width:260px;height:260px;margin:0 70px;border:3px solid var(--line);position:relative;border-radius:6px;flex:none}
+.breath .bead{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--brass);left:-14px;top:-14px;animation:box 16s linear infinite}
+.breath .lbl{position:absolute;font-size:16px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+@keyframes box{0%{left:-14px;top:232px}25%{left:-14px;top:-14px}50%{left:232px;top:-14px}75%{left:232px;top:232px}100%{left:-14px;top:232px}}
+@media (prefers-reduced-motion:reduce){.breath .bead{animation:none;left:-14px;top:232px}}
+.sortpool{display:flex;flex-wrap:wrap;gap:10px;min-height:56px;padding:12px;border:1px dashed var(--line);border-radius:10px}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:24px;flex:1}
+.zone{border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:var(--panel);border-top:5px solid var(--brass);transition:outline-color .15s;outline:3px solid transparent}
+.zone.out{border-top-color:var(--sky)}
+.zone.over{outline-color:var(--stone)}
+.zone h3{font-size:21px}
+.zone .drop{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;flex:1}
+.card-s{font-size:19px;background:var(--ink);border:2px solid var(--line);border-radius:8px;padding:9px 15px;cursor:grab;user-select:none;touch-action:none;position:relative}
+.card-s.sel{border-color:var(--stone)}
+.card-s.drag{cursor:grabbing;z-index:20;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.card-s.right{border-color:var(--brass)}
+.card-s.wrong{border-color:#e07a6a;border-style:dashed}
+.card-s.wrong::after{content:"?";color:#e07a6a;font-weight:700;margin-left:8px}
+.toolbar{display:flex;gap:10px;align-items:center}
+.toolbar .note{font-size:16px;color:var(--muted);margin-left:8px}
+.vote{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%;max-width:1000px}
+.vote button{display:flex;flex-direction:column;gap:10px;align-items:flex-start;border-radius:10px;padding:18px 20px;background:var(--panel);text-align:left}
+.vote button span{font-size:22px}
+.vote button b{font-family:var(--display);font-size:40px;color:var(--brass);font-variant-numeric:tabular-nums}
+.vote .barbg{width:100%;height:8px;background:var(--ink);border-radius:4px;overflow:hidden}
+.vote .bar{height:100%;width:0;background:var(--brass);transition:width .3s}
+.card .reveal,.reveal{font-size:16px;color:var(--brass);line-height:1.35;display:none}
+.reveal.on{display:block}
+.calc{display:grid;grid-template-columns:auto 90px;gap:8px 12px;align-items:center;font-size:18px}
+.calc input,.addrow input{font-family:var(--body);font-size:18px;background:var(--ink);color:var(--stone);border:1px solid var(--line);border-radius:6px;padding:6px 10px;width:100%}
+.calc input:focus-visible,.addrow input:focus-visible{outline:3px solid var(--brass)}
+.addrow{display:flex;gap:10px;align-items:center;max-width:820px}
+#nav{position:fixed;right:16px;bottom:14px;display:flex;gap:8px;align-items:center;z-index:5;opacity:.55;transition:opacity .2s}
+#nav:hover,#nav:focus-within{opacity:1}
+#nav span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+#progress{position:fixed;left:0;top:0;height:3px;background:var(--brass);z-index:5;transition:width .25s}
+.title-slide{justify-content:center;gap:28px;background:radial-gradient(ellipse at 85% 50%, #22343f 0%, var(--ink) 60%)}
+.section{justify-content:center}
+.section h1{font-size:76px}
+.target{position:absolute;right:90px;top:50%;transform:translateY(-50%)}
+@media print{
+  html,body{overflow:visible;height:auto}
+  #nav,#progress{display:none}
+  #viewport{position:static;display:block}
+  #stage{transform:none!important;width:auto;height:auto}
+  .slide{position:relative;display:flex!important;width:1280px;height:720px;page-break-after:always;break-after:page}
+  @page{size:1280px 720px;margin:0}
+}
+
+.card .reveal,.reveal{font-size:15px}
+select:focus-visible{outline:3px solid var(--brass)}
+
+button.on{border-color:var(--brass);color:var(--brass)}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;align-items:flex-start;font-weight:400}
+.tile:hover{border-color:var(--brass)}
+.tile b{font-family:var(--display);font-size:26px;color:var(--brass)}
+.tile span{font-size:18px;color:var(--stone);font-weight:600}
+.tile i{font-style:normal;font-size:13px;color:var(--sky);letter-spacing:.08em;text-transform:uppercase;min-height:16px}
+.light{width:14px;height:14px;border-radius:50%;background:var(--line);position:absolute;right:14px;top:14px}
+.tile{position:relative}
+.light[data-v="3"]{background:#6fbf73}.light[data-v="2"]{background:#e0b84a}.light[data-v="1"]{background:#e07a6a}
+.conf{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--muted);margin-left:auto}
+.conf button{padding:5px 12px;font-size:14px}
+.mgrid{display:grid;grid-template-columns:1fr 1.6fr;gap:16px}
+.mcol{display:flex;flex-direction:column;gap:8px}
+.mbtn{border-radius:8px;text-align:left;font-weight:400;font-size:17px;line-height:1.3;padding:9px 14px;width:100%;background:var(--panel)}
+.mbtn.on{border-color:var(--stone);color:var(--stone)}
+.mbtn.ok{border-color:var(--brass);background:#2a3a33}
+.mbtn.no{border-color:#e07a6a;border-style:dashed}
+.orow{display:flex;gap:12px}
+.oslot{flex:1;min-height:58px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;gap:10px;padding:8px 12px}
+.oslot>b{font-family:var(--display);color:var(--brass);font-size:22px}
+.order{display:flex;flex-direction:column;gap:14px}
+.venn{display:grid;grid-template-columns:400px 1fr;gap:28px;flex:1;min-height:0}
+.vsvg{height:400px}.vside{display:flex;flex-direction:column;gap:14px}
+.crack{fill:none;stroke:transparent;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
+.crack.show{stroke:#16212a}.crack.gold{stroke:#d6aa52}
+.flip{background:var(--panel);border-radius:10px;padding:22px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:150px;border-top:4px solid var(--brass)}
+.flip .back{display:none}.flip.on .back{display:block}.flip.on .front{display:none}
+.bar{height:22px;border-radius:4px;background:var(--brass);min-width:3px}
+.planner .zones{grid-template-columns:1fr;gap:6px}
+.planner .zone{flex-direction:row;align-items:center;border-top:none;border-left:5px solid var(--brass);padding:6px 14px;min-height:50px}
+.planner .zone h3{width:340px;font-size:16px;flex:none;font-family:var(--body);color:var(--stone)}
+.planner .card-s{font-size:16px;padding:6px 11px}
+.tabs{display:flex;gap:8px}
+.tabpane{flex-direction:column;gap:12px}
+#czDot{border-radius:50%;background:var(--sky);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:15px;transition:all .3s}
+.zone h3{font-size:19px}
+.order .reveal,#qWhy,.pick .reveal{font-size:19px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="viewport"><div id="stage">
+
+<section class="slide title-slide" data-id="title">
+  <div class="eyebrow">Entrepreneurship Principles · Semester 1</div>
+  <h1>Review Lab</h1>
+  <p class="muted" style="max-width:40ch">Ten units, from Ikigai to the archer. Nothing to type: drag, tap, flip and slide your way through every term and idea.</p>
+  <div class="toolbar"><button data-goto="home">Open the unit map</button><button data-goto="u7">Dec 10 summative path</button></div>
+</section>
+<section class="slide" data-id="home" style="gap:16px">
+<div class="eyebrow">Unit map · Tap a unit to study it</div>
+<h2 style="font-size:38px">Where do you want to start?</h2>
+<div class="tiles"><button class="tile" data-goto="u1"><div class="light" data-u="1"></div><b>1</b><span>Ikigai</span><i></i></button><button class="tile" data-goto="u2"><div class="light" data-u="2"></div><b>2</b><span>Teams</span><i></i></button><button class="tile" data-goto="u3"><div class="light" data-u="3"></div><b>3</b><span>Amor Fati</span><i></i></button><button class="tile" data-goto="u4"><div class="light" data-u="4"></div><b>4</b><span>Problem Solving 101</span><i></i></button><button class="tile" data-goto="u5"><div class="light" data-u="5"></div><b>5</b><span>Moonshot Thinking</span><i></i></button><button class="tile" data-goto="u6"><div class="light" data-u="6"></div><b>6</b><span>Memento Mori</span><i></i></button><button class="tile" data-goto="u7"><div class="light" data-u="7"></div><b>7</b><span>PDSA Cycle</span><i>Dec 10</i></button><button class="tile" data-goto="u8"><div class="light" data-u="8"></div><b>8</b><span>Premeditatio Malorum</span><i>Dec 10</i></button><button class="tile" data-goto="u9"><div class="light" data-u="9"></div><b>9</b><span>Kintsugi</span><i>Dec 10</i></button><button class="tile" data-goto="u10"><div class="light" data-u="10"></div><b>10</b><span>Archery</span><i>Dec 10</i></button></div>
+<p class="small muted">The dot on each unit shows how sure you said you were: green for Got it, yellow for Shaky, red for Lost. It's saved on this device.</p>
+<h3 style="font-size:20px">Study tools for every unit</h3>
+<div class="toolbar" style="flex-wrap:wrap"><button data-goto="sum">Dec 10 overview</button><button data-goto="fc">Flashcards</button><button data-goto="mix">Match-up</button><button data-goto="who">Who said it?</button><button data-goto="conn">Connections</button><button data-goto="plan">Part 2 planner</button><button data-goto="rubric">Rubric explorer</button><button data-goto="quiz">Mixed quiz</button></div>
+</section>
+
+<section class="slide" data-id="sum" style="gap:14px">
+<div class="eyebrow">Units 7–10 Key Terms Summative</div>
+<h2 style="font-size:42px">Thursday, December 10</h2>
+<p class="muted" style="font-size:20px;max-width:none">About 45 minutes · Closed notes · Criterion D: Evaluating</p>
+<div style="display:grid;grid-template-columns:1fr 1.15fr;gap:24px;flex:1;min-height:0">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="card brassedge" style="gap:6px"><h3>Part 1: Key terms</h3><p style="font-size:19px">Define all 13 terms in your own words and give one specific example of each.</p></div>
+<div class="card brassedge" style="gap:6px"><h3>Part 2: Extended response</h3><p style="font-size:19px">4–5 paragraphs on a real setback this semester. Use at least 6 terms from at least 3 units, walk through all four Hansei steps, and end with a plan.</p></div>
+<div class="toolbar"><button data-goto="u7">Start with Unit 7</button><button data-goto="plan">Plan Part 2</button></div></div>
+<div class="card" style="gap:10px"><h3>The 13 terms</h3>
+<div style="display:grid;grid-template-columns:200px 1fr;gap:16px;font-size:19px;line-height:1.4">
+<span class="muted">7 · PDSA Cycle</span><span>PDSA · Countermeasure · Hansei · Kaizen</span>
+<span class="muted">8 · Premeditatio Malorum</span><span>Premeditatio Malorum · Pre-mortem · Dichotomy of Control</span>
+<span class="muted">9 · Kintsugi</span><span>Kintsugi · Wabi-sabi · Reaction vs. Response · Amor Fati · The obstacle is the way</span>
+<span class="muted">10 · Archery</span><span>Chosen, not sought</span></div>
+<p class="small muted" style="margin-top:auto">The full review sheet and rubric are on Schoology.</p></div></div>
+</section>
+
+<section class="slide" data-id="u1" style="gap:8px">
+<div class="eyebrow">Unit 1 · Ikigai</div>
+<h2 style="font-size:34px">Your reason for being</h2>
+<p class="muted" style="font-size:19px;max-width:none">Ikigai comes from Okinawa, Japan. It sits where four pillars overlap.</p><div class="venn" id="vIkigai"></div>
+</section>
+
+<section class="slide" data-id="u1b" style="gap:14px">
+<div class="eyebrow">Unit 1 · Ikigai</div>
+<h2 style="font-size:38px">Which pillar is it?</h2>
+<div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="love">You lose track of time doing it</span><span class="card-s" data-a="love">It gives you energy, not drains it</span><span class="card-s" data-a="good">Friends ask you for help with it</span><span class="card-s" data-a="good">You improve at it faster than most</span><span class="card-s" data-a="needs">It solves a real problem in your community</span><span class="card-s" data-a="needs">People are better off because of it</span><span class="card-s" data-a="paid">Someone would hire you to do it</span><span class="card-s" data-a="paid">Customers would buy it</span></div><div class="zones" style="grid-template-columns:repeat(4,1fr);gap:14px"><div class="zone" data-z="love"><h3>What you love</h3><div class="drop"></div></div><div class="zone out" data-z="good"><h3 class="sky">What you are good at</h3><div class="drop"></div></div><div class="zone" data-z="needs"><h3>What the world needs</h3><div class="drop"></div></div><div class="zone out" data-z="paid"><h3 class="sky">What you can be paid for</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">Drag a card, or tap a card and then tap a box.</span><div class="conf" data-u="1"><span>Unit 1: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div></div>
+</section>
+
+<section class="slide" data-id="u2" style="gap:14px">
+<div class="eyebrow">Unit 2 · High-performing teams</div>
+<h2 style="font-size:38px">Active listening, or waiting to talk?</h2>
+<p class="muted" style="font-size:19px;max-width:none">Collective intelligence: a team that trusts each other, shares responsibility and swaps roles when needed beats any solo effort.</p><div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="in">Repeating back what you heard to check it</span><span class="card-s" data-a="in">Asking a follow-up question</span><span class="card-s" data-a="in">Building on a teammate's idea</span><span class="card-s" data-a="in">Changing your mind when the evidence is good</span><span class="card-s" data-a="out">Planning your reply while they speak</span><span class="card-s" data-a="out">Interrupting to make your own point</span><span class="card-s" data-a="out">Nodding, then ignoring the idea</span><span class="card-s" data-a="out">Restating your own idea, louder</span></div><div class="zones" style="grid-template-columns:repeat(2,1fr);gap:14px"><div class="zone" data-z="in"><h3>Active listening</h3><div class="drop"></div></div><div class="zone out" data-z="out"><h3 class="sky">Waiting to talk</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">Drag a card, or tap a card and then tap a box.</span><div class="conf" data-u="2"><span>Unit 2: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div></div>
+</section>
+
+<section class="slide" data-id="u3" style="gap:14px">
+<div class="eyebrow">Unit 3 · Amor Fati · Love of one's fate</div>
+<h2 style="font-size:38px">Feed the fire</h2>
+<div style="display:grid;grid-template-columns:320px 1fr;gap:28px;flex:1;min-height:0" id="fire">
+<svg viewBox="0 0 300 300" style="width:100%;height:100%"><g id="flame" transform="translate(150,250) scale(0.6)"><path d="M0 0 C-46 -24 -34 -84 -4 -124 C4 -92 44 -74 32 -30 C28 -12 16 0 0 0Z" fill="#d6aa52"/><path d="M0 0 C-22 -12 -16 -44 -2 -66 C4 -48 22 -38 16 -16 C14 -6 8 0 0 0Z" fill="#ece6d8" opacity=".8"/></g><rect x="90" y="252" width="120" height="14" rx="7" fill="#5d4a2f"/><rect x="104" y="266" width="92" height="12" rx="6" fill="#4a3a25"/></svg>
+<div style="display:flex;flex-direction:column;gap:14px"><p>Marcus Aurelius said the mind should treat obstacles the way a fire treats fuel. Tap each obstacle to throw it on the fire.</p>
+<div class="chips" id="fireLogs"><span class="card-s">A failed prototype</span><span class="card-s">Harsh feedback</span><span class="card-s">A lost game</span><span class="card-s">A teammate quits</span><span class="card-s">A rained-out launch</span><span class="card-s">A bad grade</span></div>
+<p class="reveal" id="fireQuote" style="font-size:22px">The fire burned higher with every obstacle. "What stands in the way becomes the way." <span class="muted">Marcus Aurelius, <i>Meditations</i> 5.20</span></p>
+<div class="toolbar"><button id="fireReset">Reset</button></div></div></div>
+</section>
+
+<section class="slide" data-id="u3b" style="gap:14px">
+<div class="eyebrow">Unit 3 · The dichotomy of control</div>
+<h2 style="font-size:38px">In my control, or outside it?</h2>
+<div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="in">My effort</span><span class="card-s" data-a="in">How I respond to criticism</span><span class="card-s" data-a="in">My daily focus</span><span class="card-s" data-a="in">My attitude</span><span class="card-s" data-a="in">The boundaries I set</span><span class="card-s" data-a="out">The final grade</span><span class="card-s" data-a="out">Unexpected delays</span><span class="card-s" data-a="out">Past events</span><span class="card-s" data-a="out">Other people's opinions</span><span class="card-s" data-a="out">The weather</span></div><div class="zones" style="grid-template-columns:repeat(2,1fr);gap:14px"><div class="zone" data-z="in"><h3>In my control</h3><div class="drop"></div></div><div class="zone out" data-z="out"><h3 class="sky">Outside my control</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">Drag a card, or tap a card and then tap a box.</span></div></div>
+</section>
+
+<section class="slide" data-id="u3c" style="gap:14px">
+<div class="eyebrow">Unit 3 · Reframing a setback</div>
+<h2 style="font-size:38px">The Gratitude Formula</h2>
+<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px;flex:1;min-height:0"><div id="gf" style="display:flex;flex-direction:column;gap:12px">
+<p class="small muted">Tap one setback and one virtue to build the sentence.</p>
+<div class="chips" id="gfA"><button>a failed test</button><button>losing the game</button><button>a project that fell apart</button><button>being cut from the team</button></div>
+<div class="chips" id="gfB"><button>patience</button><button>a better study plan</button><button>resilience</button><button>the courage to ask for help</button></div>
+<div class="card brassedge"><p id="gfOut" style="font-size:23px;max-width:none"></p></div></div>
+<div style="display:flex;flex-direction:column;gap:12px"><h3>Who lived it?</h3>
+<div class="card" style="gap:6px"><p>Born enslaved, with a lasting injury. Taught that no one can take your inner freedom.</p><button class="rv" data-label="Who?" style="align-self:flex-start">Who?</button><p class="reveal" style="font-size:18px">Epictetus</p></div>
+<div class="card" style="gap:6px"><p>Built 5,126 prototypes that failed before one worked, and called each failure data.</p><button class="rv" data-label="Who?" style="align-self:flex-start">Who?</button><p class="reveal" style="font-size:18px">James Dyson</p></div>
+<div class="toolbar"><div class="conf" data-u="3"><span>Unit 3: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div></div></div>
+</section>
+
+<section class="slide" data-id="u4" style="gap:14px">
+<div class="eyebrow">Unit 4 · Problem Solving 101</div>
+<h2 style="font-size:38px">Problem Solving Kid, or Mr. Go Getter?</h2>
+<div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="in">Finds the root cause before acting</span><span class="card-s" data-a="in">Makes a clear plan, then executes</span><span class="card-s" data-a="in">Checks progress and adjusts</span><span class="card-s" data-a="in">Balances thinking and doing</span><span class="card-s" data-a="out">Charges ahead immediately</span><span class="card-s" data-a="out">Tries the first idea that comes to mind</span><span class="card-s" data-a="out">Works harder when it isn't working</span><span class="card-s" data-a="out">Never stops to ask why</span></div><div class="zones" style="grid-template-columns:repeat(2,1fr);gap:14px"><div class="zone" data-z="in"><h3>Problem Solving Kid</h3><div class="drop"></div></div><div class="zone out" data-z="out"><h3 class="sky">Mr. Go Getter</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">Drag a card, or tap a card and then tap a box.</span></div></div>
+</section>
+
+<section class="slide" data-id="u4b" style="gap:14px">
+<div class="eyebrow">Unit 4 · Logic trees</div>
+<h2 style="font-size:38px">Every hobby fits exactly one branch</h2>
+<p class="muted" style="font-size:19px;max-width:none">A logic tree breaks a big question into branches. First split: sport or not. Second split: indoor or outdoor.</p><div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="si">Bowling</span><span class="card-s" data-a="si">Wrestling</span><span class="card-s" data-a="so">Surfing</span><span class="card-s" data-a="so">Golf</span><span class="card-s" data-a="ni">Chess</span><span class="card-s" data-a="ni">Baking</span><span class="card-s" data-a="no">Gardening</span><span class="card-s" data-a="no">Stargazing</span></div><div class="zones" style="grid-template-columns:repeat(4,1fr);gap:14px"><div class="zone" data-z="si"><h3>Sports · Indoor</h3><div class="drop"></div></div><div class="zone out" data-z="so"><h3 class="sky">Sports · Outdoor</h3><div class="drop"></div></div><div class="zone" data-z="ni"><h3>Not sports · Indoor</h3><div class="drop"></div></div><div class="zone out" data-z="no"><h3 class="sky">Not sports · Outdoor</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">A good logic tree has no overlaps and no gaps.</span></div></div>
+</section>
+
+<section class="slide" data-id="u4c" style="gap:14px">
+<div class="eyebrow">Unit 4 · Root cause vs. symptom</div>
+<h2 style="font-size:38px">Dig to the root</h2>
+<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:24px;flex:1;min-height:0"><div style="display:flex;flex-direction:column;gap:12px">
+<ol id="dig" style="gap:8px"><li><b>Symptom:</b> Our team turned in the project late.</li><li>We finished the slides the night before.</li><li>We didn't start building until the last week.</li><li>We spent two weeks arguing about which idea to pick.</li><li><span class="brass"><b>Root cause:</b> Nobody was responsible for making the final call.</span></li></ol>
+<div class="toolbar"><button id="digBtn">Ask "Why?"</button><button id="digReset">Start over</button></div>
+<p class="reveal" id="digEnd" style="font-size:19px">Fix the root cause and the symptoms above it go away. Fix only a symptom and the problem comes back.</p></div>
+<div style="display:flex;flex-direction:column;gap:12px"><div class="card"><h3>Symptom</h3><p>What you can see going wrong on the surface.</p></div><div class="card brassedge"><h3>Root cause</h3><p>The underlying reason it keeps happening.</p></div><div class="toolbar"><div class="conf" data-u="4"><span>Unit 4: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div></div></div>
+</section>
+
+<section class="slide" data-id="u5" style="gap:8px">
+<div class="eyebrow">Unit 5 · Moonshot Thinking</div>
+<h2 style="font-size:34px">What makes a moonshot?</h2>
+<p class="muted" style="font-size:19px;max-width:none">At X (Google's moonshot factory), a project needs all three circles.</p><div class="venn" id="vMoon"></div>
+</section>
+
+<section class="slide" data-id="u5b" style="gap:14px">
+<div class="eyebrow">Unit 5 · 10% vs. 10x</div>
+<h2 style="font-size:38px">A 10% tweak, or a 10x rethink?</h2>
+<div class="card" style="gap:6px;padding:14px 20px"><p style="font-size:18px;max-width:none">Why can 10x be easier than 10%?</p><button class="rv" data-label="Astro Teller's answer" style="align-self:flex-start;padding:5px 14px">Astro Teller's answer</button><p class="reveal">A 10% goal keeps you on the same path as everyone else, so you compete on effort. A 10x goal forces you to throw out old assumptions and start from the problem, where creativity matters more than brute force.</p></div><div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="out">Keep the current approach and polish it</span><span class="card-s" data-a="out">Make the same product slightly cheaper</span><span class="card-s" data-a="out">Compete with everyone using brute force</span><span class="card-s" data-a="out">Add one more feature</span><span class="card-s" data-a="in">Start over from the problem itself</span><span class="card-s" data-a="in">Question the assumptions everyone accepts</span><span class="card-s" data-a="in">Use radical creativity instead of more effort</span><span class="card-s" data-a="in">Ask what would make the old way obsolete</span></div><div class="zones" style="grid-template-columns:repeat(2,1fr);gap:14px"><div class="zone" data-z="out"><h3>10% better</h3><div class="drop"></div></div><div class="zone out" data-z="in"><h3 class="sky">10x better</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">Drag a card, or tap a card and then tap a box.</span><div class="conf" data-u="5"><span>Unit 5: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div></div>
+</section>
+
+<section class="slide" data-id="u6" style="gap:14px">
+<div class="eyebrow">Unit 6 · Memento Mori · Remember you must die</div>
+<h2 style="font-size:34px">The Life Grid: about 4,000 weeks</h2>
+<div style="display:grid;grid-template-columns:420px 1fr;gap:28px;flex:1;min-height:0">
+<canvas id="lifeGrid" width="416" height="440" style="width:416px;height:440px"></canvas>
+<div style="display:flex;flex-direction:column;gap:14px"><p>Each square is one week of an 80-year life. Each row is one year.</p>
+<label for="lifeAge" class="small muted">Drag to change age</label><input id="lifeAge" type="range" min="0" max="80" value="16" style="width:100%">
+<div class="card brassedge"><p id="lifeOut" style="font-size:22px"></p></div>
+<p class="muted">Memento Mori isn't meant to scare you. Knowing time is limited strips away small worries and makes you act on what matters today.</p></div></div>
+</section>
+
+<section class="slide" data-id="u6b" style="gap:14px">
+<div class="eyebrow">Unit 6 · Anxiety triage</div>
+<h2 style="font-size:38px">Noise, partial influence, or signal?</h2>
+<div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="1">Other people's opinions</span><span class="card-s" data-a="1">Past mistakes</span><span class="card-s" data-a="1">Which questions are on the exam</span><span class="card-s" data-a="2">How deeply I prepare</span><span class="card-s" data-a="2">My habits</span><span class="card-s" data-a="2">How I manage my time</span><span class="card-s" data-a="3">My next choice</span><span class="card-s" data-a="3">My attitude right now</span><span class="card-s" data-a="3">My integrity</span></div><div class="zones" style="grid-template-columns:repeat(3,1fr);gap:14px"><div class="zone" data-z="1"><h3>Tier 1 · Noise (out of my control)</h3><div class="drop"></div></div><div class="zone out" data-z="2"><h3 class="sky">Tier 2 · Partial influence</h3><div class="drop"></div></div><div class="zone" data-z="3"><h3>Tier 3 · Signal (100% mine)</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">Drag a card, or tap a card and then tap a box.</span></div></div>
+</section>
+
+<section class="slide" data-id="u6c" style="gap:10px">
+<div class="eyebrow">Unit 6 · The view from above</div>
+<h2 style="font-size:34px">Cosmic zoom</h2>
+<div style="display:grid;grid-template-columns:300px 1fr;gap:28px;flex:1;min-height:0">
+<div style="display:grid;place-items:center;background:var(--panel);border-radius:10px"><div id="czDot"></div></div>
+<div style="display:flex;flex-direction:column;gap:14px"><h3 id="czLevel"></h3><p id="czText" style="font-size:24px;min-height:100px"></p>
+<input id="czRange" type="range" min="0" max="4" value="0" aria-label="Zoom level" style="width:100%"><p class="small muted">Drag to zoom out: desk, school, city, planet, galaxy.</p>
+<h3 style="font-size:19px">Who taught it?</h3><div class="match" data-pairs="[[&quot;Seneca&quot;, &quot;Treat each day as a complete life. Postpone nothing.&quot;], [&quot;Marcus Aurelius&quot;, &quot;Do every act as if it were your last.&quot;], [&quot;Epictetus&quot;, &quot;Everything you have is borrowed, so don&#x27;t fear losing it.&quot;]]"></div><div class="toolbar"><div class="conf" data-u="6"><span>Unit 6: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div></div></div>
+</section>
+
+<section class="slide" data-id="u7" style="gap:14px">
+<div class="eyebrow">Unit 7 · The PDSA Cycle · Dec 10 term</div>
+<h2 style="font-size:38px">Put the cycle in order</h2>
+<p class="muted" style="font-size:19px;max-width:none">Tap the steps in the right order, then check.</p>
+<div class="order" data-answer="Plan|Do|Study|Act" data-done="<b>Plan</b> one change and predict the result. <b>Do</b> it on a small scale. <b>Study</b> what the data shows. <b>Act</b>: keep it, change it or drop it, then start the next cycle. Test one change at a time so you know what caused the result."></div>
+</section>
+
+<section class="slide" data-id="u7b" style="gap:14px">
+<div class="eyebrow">Unit 7 · Countermeasure · Dec 10 term</div>
+<h2 style="font-size:38px">Pick the countermeasure</h2>
+<div class="card" style="padding:14px 20px"><p style="max-width:none"><b>Silent Factory, Cycle 1:</b> the lids don't fit the boxes. What should the team do for Cycle 2?</p></div><div class="pick mcol" data-correct="2" data-why="A countermeasure is one specific change, aimed at the cause, that you can test in the next PDSA cycle."><button class="mbtn" data-hint="&quot;Try harder&quot; isn&#x27;t a specific change you can test.">Tell everyone to try harder and be more careful</button><button class="mbtn" data-hint="If you change three things, you won&#x27;t know which one worked.">Change the paper, the roles and the folds all at once</button><button class="mbtn" data-hint="Look for the option that is one specific, testable change.">Use a paper template at Station 1 so every square is the same size, then test it</button><button class="mbtn" data-hint="Blame doesn&#x27;t change the process.">Find out which station made the mistake and blame them</button><p class="reveal"></p></div>
+</section>
+
+<section class="slide" data-id="u7c" style="gap:14px">
+<div class="eyebrow">Unit 7 · Hansei · Dec 10 term</div>
+<h2 style="font-size:38px">The four steps of Hansei</h2>
+<p class="muted" style="font-size:19px;max-width:none">Honest self-reflection after a setback. Tap the steps in order.</p>
+<div class="order" data-answer="Recognize|Own it|Root cause|Plan for change" data-done="<b>Recognize</b> the gap between what you expected and what happened. <b>Own it</b> without blaming others. Find the <b>root cause</b>, not the symptom. <b>Plan for change</b> with one concrete action: your countermeasure. Blame skips step 2, so it isn't Hansei."></div>
+</section>
+
+<section class="slide" data-id="u7d" style="gap:14px">
+<div class="eyebrow">Unit 7 · Kaizen · Dec 10 term</div>
+<h2 style="font-size:38px">Small improvements add up</h2>
+<p style="max-width:none">Kaizen means continuous improvement through small, steady steps. Drag to see what 1% a day does.</p>
+<input id="kzRange" type="range" min="0" max="365" value="30" aria-label="Days" style="width:100%"><p class="small muted">Day <b id="kzDay" style="color:var(--stone)"></b> of 365</p>
+<div style="display:grid;grid-template-columns:230px 1fr 90px;gap:12px 16px;align-items:center;font-size:19px">
+<span>1% better each day</span><div><div class="bar" id="kzUpBar"></div></div><b class="brass" id="kzUp"></b>
+<span>No change</span><div><div class="bar" id="kzFlatBar" style="background:var(--muted)"></div></div><b>1.00x</b>
+<span>1% worse each day</span><div><div class="bar" id="kzDnBar" style="background:var(--sky)"></div></div><b class="sky" id="kzDn"></b></div>
+<p class="muted">After a full year: about 37 times better, or almost nothing left. Each PDSA cycle is one small step.</p><div class="toolbar"><div class="conf" data-u="7"><span>Unit 7: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div>
+</section>
+
+<section class="slide" data-id="u8" style="gap:10px">
+<div class="eyebrow">Unit 8 · Premeditatio Malorum and the pre-mortem · Dec 10 terms</div>
+<h2 style="font-size:34px">Forging day went badly. Why?</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div class="card brassedge" style="padding:12px 18px;gap:4px"><h3 style="font-size:19px">Premeditatio Malorum</h3><p style="font-size:17px">Seneca's habit of picturing setbacks before they happen, so they can't shake you.</p></div><div class="card brassedge" style="padding:12px 18px;gap:4px"><h3 style="font-size:19px">Pre-mortem</h3><p style="font-size:17px">The team tool: imagine the project already failed, list the reasons, then prevent them.</p></div></div>
+<p class="small muted">Tap a cause on the left, then the prevention that matches it.</p><div class="match" data-pairs="[[&quot;The metal cracked&quot;, &quot;Reheat often and hammer gently and evenly&quot;], [&quot;The tang is too wide for the shaft&quot;, &quot;Measure against the \u00bc inch limit before cutting&quot;], [&quot;One side came out bigger&quot;, &quot;Trace the template and file in counted turns&quot;], [&quot;Someone got burned&quot;, &quot;Gloves and glasses on, and never touch metal to test it&quot;], [&quot;It doesn&#x27;t match my design&quot;, &quot;Keep the template beside me and check against it often&quot;]]"></div>
+</section>
+
+<section class="slide" data-id="u8b" style="gap:14px">
+<div class="eyebrow">Unit 8 · Dichotomy of Control · Dec 10 term</div>
+<h2 style="font-size:38px">Up to me, or not up to me?</h2>
+<p class="muted" style="font-size:19px;max-width:none">"Some things are up to us and some things are not." Epictetus, <i>Enchiridion</i> 1</p><div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="in">My stance</span><span class="card-s" data-a="in">My breathing</span><span class="card-s" data-a="in">How carefully I built my arrow</span><span class="card-s" data-a="in">How I respond to a miss</span><span class="card-s" data-a="in">How much I practiced</span><span class="card-s" data-a="out">A sudden gust of wind</span><span class="card-s" data-a="out">A hidden flaw in the wood</span><span class="card-s" data-a="out">Where the arrow lands</span><span class="card-s" data-a="out">What others think of my score</span><span class="card-s" data-a="out">The Black Swan</span></div><div class="zones" style="grid-template-columns:repeat(2,1fr);gap:14px"><div class="zone" data-z="in"><h3>Up to me</h3><div class="drop"></div></div><div class="zone out" data-z="out"><h3 class="sky">Not up to me</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">Drag a card, or tap a card and then tap a box.</span><div class="conf" data-u="8"><span>Unit 8: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div></div>
+</section>
+
+<section class="slide" data-id="u9" style="gap:14px">
+<div class="eyebrow">Unit 9 · Kintsugi · Dec 10 term</div>
+<h2 style="font-size:38px">Golden repair</h2>
+<div style="display:grid;grid-template-columns:440px 1fr;gap:28px;flex:1;min-height:0">
+<svg id="kbowl" viewBox="0 0 400 280" style="width:100%;height:100%"><path d="M40 60 C60 200 140 250 200 250 C260 250 340 200 360 60 Z" fill="#86b9cc" opacity=".85"/><ellipse cx="200" cy="60" rx="160" ry="22" fill="#a9cfdc"/>
+<path class="crack" d="M120 78 L140 125 L125 172 L160 232"/><path class="crack" d="M210 82 L195 132 L225 182 L205 248"/><path class="crack" d="M290 78 L270 118 L300 162 L262 222"/><path class="crack" d="M140 125 L195 132"/><path class="crack" d="M225 182 L300 162"/></svg>
+<div style="display:flex;flex-direction:column;gap:14px"><p id="kStat" style="font-size:22px"></p><div class="toolbar"><button id="kDrop">Drop the bowl</button><button id="kReset">Reset</button></div>
+<div class="reveal" id="kDone" style="font-size:19px"><p><b>Kin</b> means gold. <b>Tsugi</b> means joinery, or repair.</p><p>Kintsugi highlights the break instead of hiding it. The repair becomes part of the object's history and makes it more valuable.</p></div>
+<p class="muted">In your writing: what broke this semester, and what is the gold in your repair?</p></div></div>
+</section>
+
+<section class="slide" data-id="u9b" style="gap:14px">
+<div class="eyebrow">Unit 9 · Wabi-sabi · Dec 10 term</div>
+<h2 style="font-size:38px">The three "I" words</h2>
+<p class="muted" style="font-size:19px;max-width:none">Wabi-sabi is the Japanese view that beauty lives in things as they really are. Tap each card.</p>
+<div class="grid3"><div class="flip"><h3 class="front">I…</h3><p class="front muted">Nothing lasts.</p><h3 class="back">Impermanent</h3><p class="back">Everything changes and ends. That's why this moment matters.</p></div>
+<div class="flip"><h3 class="front">I…</h3><p class="front muted">Nothing is perfect.</p><h3 class="back">Imperfect</h3><p class="back">Flaws and cracks are part of the beauty, not a mistake to hide.</p></div>
+<div class="flip"><h3 class="front">I…</h3><p class="front muted">Nothing is finished.</p><h3 class="back">Incomplete</h3><p class="back">Everything is still becoming. Version 1.0 is allowed.</p></div></div>
+<p>Wabi-sabi is the way of seeing. Kintsugi is what you do with it.</p>
+</section>
+
+<section class="slide" data-id="u9c" style="gap:14px">
+<div class="eyebrow">Unit 9 · Reaction vs. Response · Dec 10 term</div>
+<h2 style="font-size:38px">The Black Swan hits</h2>
+<div class="card" style="padding:14px 20px"><p style="max-width:none">Right before the final flight, something you never planned for wrecks your plane.</p></div>
+<div id="pauseBefore" style="display:flex;flex-direction:column;gap:14px"><p style="font-size:24px">Your pulse jumps. A <b class="sky">reaction</b> is automatic: anger, blame, quitting. It happens before you think.</p><div class="toolbar"><button id="pauseBtn" style="font-size:20px;padding:12px 26px">Pause</button></div></div>
+<div id="pauseAfter" style="display:none;flex-direction:column;gap:10px"><p style="font-size:21px;max-width:none">The pause opens a gap. In the gap, ask: <b class="brass">"What is up to me right now?"</b> Then choose a <b class="brass">response</b>.</p><div class="pick mcol" data-correct="2" data-why="A response is chosen. It works on what&#x27;s up to you and leaves the rest."><button class="mbtn" data-hint="That&#x27;s still a reaction. Blame isn&#x27;t up-to-me thinking.">Blame my partner for the damage</button><button class="mbtn" data-hint="Quitting gives up the part that was still yours.">Sit out the round</button><button class="mbtn" data-hint="Look for the option that is one specific, testable change.">Repair the tear, mark it in gold and adjust my throw</button><p class="reveal"></p></div><div class="toolbar"><button id="pauseReset">Replay</button></div></div>
+</section>
+
+<section class="slide" data-id="u9d" style="gap:14px">
+<div class="eyebrow">Unit 9 · Amor Fati and "The obstacle is the way" · Dec 10 terms</div>
+<h2 style="font-size:38px">Fighting fate, or loving it?</h2>
+<p class="muted" style="font-size:19px;max-width:none">Amor Fati: love what happens, even the crash. Marcus Aurelius: what stands in the way becomes the way.</p><div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="out">"Why does this always happen to me?"</span><span class="card-s" data-a="out">"If that hadn't happened, I'd have won."</span><span class="card-s" data-a="out">Pretending the crash never happened</span><span class="card-s" data-a="out">Waiting for perfect conditions</span><span class="card-s" data-a="in">"This crash is exactly what I needed to learn."</span><span class="card-s" data-a="in">"The block shows me what to fix next."</span><span class="card-s" data-a="in">Using the setback as fuel</span><span class="card-s" data-a="in">"Good. Now I know something I didn't."</span></div><div class="zones" style="grid-template-columns:repeat(2,1fr);gap:14px"><div class="zone" data-z="out"><h3>Fighting fate</h3><div class="drop"></div></div><div class="zone out" data-z="in"><h3 class="sky">Amor Fati</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">Drag a card, or tap a card and then tap a box.</span><div class="conf" data-u="9"><span>Unit 9: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div></div>
+</section>
+
+<section class="slide" data-id="u10" style="gap:14px">
+<div class="eyebrow">Unit 10 · Archery · Chosen, not sought · Dec 10 term</div>
+<h2 style="font-size:34px">Perfect form. Does it always hit?</h2>
+<div style="display:grid;grid-template-columns:300px 1fr;gap:28px;flex:1;min-height:0">
+<canvas id="wind" width="300" height="300" style="width:300px;height:300px"></canvas>
+<div style="display:flex;flex-direction:column;gap:12px"><p>Every shot here has perfect form. The only thing that changes is the wind.</p>
+<div class="toolbar"><button id="wShoot" style="font-size:19px;padding:10px 22px">Shoot</button><button id="wReset">Reset</button></div>
+<div class="agenda" style="font-size:19px"><div style="grid-template-columns:1fr 1fr"><span>Wind on last shot</span><span class="t" id="wGust">—</span></div><div style="grid-template-columns:1fr 1fr"><span>Shots</span><span class="t" id="wShots">0</span></div><div style="grid-template-columns:1fr 1fr"><span>Bullseyes</span><span class="t" id="wHits">0</span></div><div style="grid-template-columns:1fr 1fr"><span>Form</span><span class="t" id="wForm">—</span></div></div>
+<p class="reveal" id="wMsg" style="font-size:19px">Cato's archer: the real goal is to do everything in your power to aim well. Hitting the target is to be <b>chosen, not sought</b>. You wanted every one of those bullseyes. You only owned the aim.</p></div></div>
+</section>
+
+<section class="slide" data-id="u10b" style="gap:14px">
+<div class="eyebrow">Unit 10 · Chosen, not sought</div>
+<h2 style="font-size:38px">Chosen, or sought?</h2>
+<div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="in">"I want an A, so I'll study every night."</span><span class="card-s" data-a="in">"I hope they buy my arrows. If not, I'll learn why."</span><span class="card-s" data-a="in">"I aimed true. The wind took it."</span><span class="card-s" data-a="in">"I'll judge today by my effort."</span><span class="card-s" data-a="out">"If I miss, I'm a bad archer."</span><span class="card-s" data-a="out">"If I don't make the team, the season was wasted."</span><span class="card-s" data-a="out">"Anything less than first place is failure."</span><span class="card-s" data-a="out">"My grade is who I am."</span></div><div class="zones" style="grid-template-columns:repeat(2,1fr);gap:14px"><div class="zone" data-z="in"><h3>Chosen (I want it, and I own the aim)</h3><div class="drop"></div></div><div class="zone out" data-z="out"><h3 class="sky">Sought (the result decides my worth)</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">Drag a card, or tap a card and then tap a box.</span><div class="conf" data-u="10"><span>Unit 10: how sure am I?</span><button data-v="3">Got it</button><button data-v="2">Shaky</button><button data-v="1">Lost</button></div></div></div>
+</section>
+
+<section class="slide" data-id="fc" style="gap:14px">
+<div class="eyebrow">Study tool · Flashcards</div>
+<h2 style="font-size:34px">Flip, then be honest</h2>
+<div class="toolbar" id="fcFilter"><button data-f="all" class="on">Whole semester</button><button data-f="early">Units 1–6</button><button data-f="sum">Dec 10 terms</button><span class="note" id="fcStat"></span><button id="fcReset" style="margin-left:auto">Start over</button></div>
+<div style="height:6px;background:var(--panel);border-radius:3px"><div id="fcBar" style="height:100%;background:var(--brass);border-radius:3px;width:0"></div></div>
+<div class="card brassedge" id="fcCard" style="flex:1;justify-content:center;cursor:pointer;gap:16px;padding:30px 40px"></div>
+<div class="toolbar" id="fcBtns"><button id="fcGot">Got it</button><button id="fcStill">Still learning</button><span class="note">"Still learning" cards come back around.</span></div>
+</section>
+
+<section class="slide" data-id="mix" style="gap:10px">
+<div class="eyebrow">Study tool · Match-up</div>
+<h2 style="font-size:32px">Match six terms</h2>
+<div class="toolbar"><button id="mixNew">New set of six</button><span class="note">Tap a term, then its definition.</span></div><div class="match" id="mixMatch"></div>
+</section>
+
+<section class="slide" data-id="who" style="gap:14px">
+<div class="eyebrow">Study tool · Who said it?</div>
+<h2 style="font-size:38px">Match each idea to its thinker</h2>
+<div class="sorter" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="se">Picture setbacks before they happen</span><span class="card-s" data-a="se">Treat each day as a complete life</span><span class="card-s" data-a="ma">The mind turns obstacles into fuel, like fire</span><span class="card-s" data-a="ma">What stands in the way becomes the way</span><span class="card-s" data-a="ma">Do every act as if it were your last</span><span class="card-s" data-a="ep">Some things are up to us and some are not</span><span class="card-s" data-a="ep">Everything you have is borrowed</span><span class="card-s" data-a="ca">Hitting the target is to be chosen, not sought</span><span class="card-s" data-a="te">10x can be easier than 10%</span></div><div class="zones" style="grid-template-columns:repeat(5,1fr);gap:14px"><div class="zone" data-z="se"><h3>Seneca</h3><div class="drop"></div></div><div class="zone out" data-z="ma"><h3 class="sky">Marcus Aurelius</h3><div class="drop"></div></div><div class="zone" data-z="ep"><h3>Epictetus</h3><div class="drop"></div></div><div class="zone out" data-z="ca"><h3 class="sky">Cato (in Cicero)</h3><div class="drop"></div></div><div class="zone" data-z="te"><h3>Astro Teller</h3><div class="drop"></div></div></div><div class="toolbar"><button class="s-check">Check answers</button><button class="s-reset">Reset and shuffle</button><span class="note">These are the ideas in short form, not exact quotes.</span></div></div>
+</section>
+
+<section class="slide" data-id="conn" style="gap:14px">
+<div class="eyebrow">Study tool · Connections · Practice for Part 2</div>
+<h2 style="font-size:34px">Connect, don't list</h2>
+<p class="muted" style="font-size:19px;max-width:none">Strong Part 2 answers link terms together. Tap any two of the 13 terms.</p>
+<div class="chips" id="conn"></div><div class="card brassedge" id="connOut" style="flex:1"><p class="muted">Tap two terms to see how they connect.</p></div><p class="small muted" id="connStat"></p>
+</section>
+
+<section class="slide" data-id="plan" style="gap:8px">
+<div class="eyebrow">Study tool · Part 2 planner</div>
+<h2 style="font-size:30px">Plan your five paragraphs</h2>
+<div class="sorter planner" id="planner" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0"><div class="sortpool"><span class="card-s" data-a="x" data-u="7">PDSA <span class="muted" style="font-size:12px">U7</span></span><span class="card-s" data-a="x" data-u="7">Countermeasure <span class="muted" style="font-size:12px">U7</span></span><span class="card-s" data-a="x" data-u="7">Hansei <span class="muted" style="font-size:12px">U7</span></span><span class="card-s" data-a="x" data-u="7">Kaizen <span class="muted" style="font-size:12px">U7</span></span><span class="card-s" data-a="x" data-u="8">Premeditatio Malorum <span class="muted" style="font-size:12px">U8</span></span><span class="card-s" data-a="x" data-u="8">Pre-mortem <span class="muted" style="font-size:12px">U8</span></span><span class="card-s" data-a="x" data-u="8">Dichotomy of Control <span class="muted" style="font-size:12px">U8</span></span><span class="card-s" data-a="x" data-u="9">Kintsugi <span class="muted" style="font-size:12px">U9</span></span><span class="card-s" data-a="x" data-u="9">Wabi-sabi <span class="muted" style="font-size:12px">U9</span></span><span class="card-s" data-a="x" data-u="9">Reaction vs. Response <span class="muted" style="font-size:12px">U9</span></span><span class="card-s" data-a="x" data-u="9">Amor Fati <span class="muted" style="font-size:12px">U9</span></span><span class="card-s" data-a="x" data-u="9">The obstacle is the way <span class="muted" style="font-size:12px">U9</span></span><span class="card-s" data-a="x" data-u="10">Chosen, not sought <span class="muted" style="font-size:12px">U10</span></span></div>
+<div class="zones"><div class="zone" data-z="p0"><h3>1. The setback and my first reaction</h3><div class="drop"></div></div><div class="zone" data-z="p1"><h3>2. Recognize it and own it (Hansei 1–2)</h3><div class="drop"></div></div><div class="zone" data-z="p2"><h3>3. The root cause (Hansei 3)</h3><div class="drop"></div></div><div class="zone" data-z="p3"><h3>4. Plan for change: my countermeasure (Hansei 4)</h3><div class="drop"></div></div><div class="zone" data-z="p4"><h3>5. Next time: pre-mortem, PDSA and how I'll judge myself</h3><div class="drop"></div></div></div>
+<div class="toolbar"><b id="plTerms"></b><b id="plUnits"></b><span class="note" id="plMsg"></span><button class="s-reset" style="margin-left:auto">Clear</button><button class="s-check" style="display:none">x</button></div></div>
+</section>
+
+<section class="slide" data-id="rubric" style="gap:14px">
+<div class="eyebrow">Study tool · Rubric explorer</div>
+<h2 style="font-size:34px">What does a strong definition look like?</h2>
+<p class="muted" style="font-size:19px;max-width:none">Three answers for "Countermeasure." Tap each level.</p>
+<div class="tabs"><button>Beginning (1–2)</button><button>Developing (3–4)</button><button>Strong (7–8)</button></div>
+<div class="tabpane"><div class="card"><p style="font-size:22px">"A measure that counters something."</p></div><p><b>Why:</b> it repeats the word and gives no example.</p></div>
+<div class="tabpane"><div class="card"><p style="font-size:22px">"A fix for a problem." Example: "Fixing our boxes."</p></div><p><b>Why:</b> the idea is right but vague. The example doesn't say what changed.</p></div>
+<div class="tabpane"><div class="card brassedge"><p style="font-size:22px">"The one specific change you choose to fix a problem, then test in the next PDSA cycle to see if it worked." Example: "Our lids didn't fit, so in Cycle 2 we used a paper template at Station 1 to make every square the same size."</p></div><p><b>Why:</b> own words, a link to PDSA, and a specific example that shows the term in action.</p></div>
+</section>
+
+<section class="slide" data-id="quiz" style="gap:10px">
+<div class="eyebrow">Study tool · Mixed quiz · 15 questions from all 10 units</div>
+<h2 style="font-size:30px">Test yourself</h2>
+<div id="quiz" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0"></div>
+</section>
+
+<section class="slide title-slide" data-id="end">
+  <div class="eyebrow">Before the test</div>
+  <h1>Want the target.<br>Own the aim.</h1>
+  <p class="muted" style="max-width:40ch">Check the map for any unit that's still yellow or red, and go back to it.</p>
+  <div class="toolbar"><button data-goto="home">Back to the unit map</button></div>
+</section>
+</div></div>
+<nav id="nav" aria-label="Slide controls">
+  <button data-goto="home">Map</button>
+  <button id="prev" aria-label="Previous slide">←</button>
+  <span id="count">1 / 1</span>
+  <button id="next" aria-label="Next slide">→</button>
+  <button id="ov">All slides</button>
+  <button id="fs">Full screen</button>
+</nav>
+<script>
+
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const count=document.getElementById('count');
+  const bar=document.getElementById('progress');
+  let i=0;
+  slides.forEach(s=>{if(!s.classList.contains('title-slide')){const f=document.createElement('div');f.className='footer';f.innerHTML='<span>SEMESTER 1 REVIEW · ENTREPRENEURSHIP PRINCIPLES</span>';s.appendChild(f);}});
+  slides.forEach((sl,n)=>{const w=document.createElement('div');w.className='thumb';w.dataset.n=n+1;sl.parentNode.insertBefore(w,sl);w.appendChild(sl);w.addEventListener('click',()=>{if(document.body.classList.contains('ov')){toggleOv(false);show(n);}});});
+  function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+k+')';
+    const tw=Math.max(200,Math.min(400,Math.floor((innerWidth-88)/3)));document.documentElement.style.setProperty('--tw',tw+'px');}
+  function toggleOv(on){document.body.classList.toggle('ov',on);document.getElementById('ov').textContent=on?'Back to slide':'All slides';
+    document.querySelectorAll('.thumb').forEach((t,k)=>t.classList.toggle('cur',k===i));if(on){const c=document.querySelectorAll('.thumb')[i];c&&c.scrollIntoView({block:'center'});}}
+  function show(n,push){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    count.textContent=(i+1)+' / '+slides.length;bar.style.width=((i+1)/slides.length*100)+'%';
+    if(push!==false){try{history.replaceState(null,'','#slide-'+(i+1));}catch(e){}}}
+  function fromHash(){const m=/^#slide-(\d+)$/.exec(location.hash);show(m?parseInt(m[1],10)-1:0,false);}
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.getElementById('next').onclick=()=>show(i+1);
+  document.getElementById('ov').onclick=()=>toggleOv(!document.body.classList.contains('ov'));
+  document.getElementById('fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
+  addEventListener('keydown',e=>{
+    const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT')return;
+    if(tg==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+    const ov=document.body.classList.contains('ov');
+    if(e.key==='o'||e.key==='O'){toggleOv(!ov);return;}
+    if(e.key==='Escape'&&ov){toggleOv(false);return;}
+    if(ov)return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1);}
+    if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1);}
+    if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1);
+  });
+  addEventListener('resize',fit);addEventListener('hashchange',fromHash);
+  // timers
+  document.querySelectorAll('.timer').forEach(t=>{const total=parseInt(t.dataset.minutes,10)*60;let left=total,id=null;
+    const out=t.querySelector('output'),start=t.querySelector('.tstart'),reset=t.querySelector('.treset');
+    const draw=()=>{out.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');};
+    start.onclick=()=>{if(id){clearInterval(id);id=null;start.textContent='Start';return;}
+      if(left<=0){left=total;t.classList.remove('done');}start.textContent='Pause';
+      id=setInterval(()=>{left--;draw();if(left<=0){clearInterval(id);id=null;start.textContent='Start';t.classList.add('done');out.textContent='Done';}},1000);};
+    reset.onclick=()=>{clearInterval(id);id=null;left=total;start.textContent='Start';t.classList.remove('done');draw();};});
+  // reveals
+  document.querySelectorAll('.rv').forEach(b=>{if(!b.dataset.label)b.dataset.label=b.textContent;b.onclick=()=>{const r=b.nextElementSibling;r.classList.toggle('on');b.textContent=r.classList.contains('on')?'Hide':b.dataset.label;};});
+  // FOC
+  const fl=document.getElementById('focL'),fb=document.getElementById('focB'),fo=document.getElementById('focOut');
+  if(fl){const foc=()=>{const L=parseFloat(fl.value),B=parseFloat(fb.value);fo.textContent=(L>0&&B>=0)?((B-L/2)/L*100).toFixed(1)+'%':'—';};fl.oninput=fb.oninput=foc;foc();}
+  // sorters
+  const scale=()=>parseFloat((stage.style.transform.match(/scale\(([^)]+)\)/)||[0,1])[1]);
+  document.querySelectorAll('.sorter').forEach(so=>{
+    const pool=so.querySelector('.sortpool'),zones=[...so.querySelectorAll('.zone')],cards=[...so.querySelectorAll('.card-s')];let sel=null;
+    const clearMarks=()=>cards.forEach(c=>c.classList.remove('right','wrong'));
+    const place=(c,dest)=>{dest.appendChild(c);clearMarks();};
+    const shuffle=()=>{cards.sort(()=>Math.random()-.5).forEach(c=>pool.appendChild(c));clearMarks();};shuffle();
+    so.querySelector('.s-reset').onclick=shuffle;
+    so.querySelector('.s-check').onclick=()=>{cards.forEach(c=>{const z=c.closest('.zone');c.classList.remove('right','wrong');if(z)c.classList.add(z.dataset.z===c.dataset.a?'right':'wrong');});};
+    zones.forEach(z=>z.addEventListener('click',e=>{if(sel&&!e.target.closest('.card-s')){place(sel,z.querySelector('.drop'));sel.classList.remove('sel');sel=null;}}));
+    pool.addEventListener('click',e=>{if(sel&&!e.target.closest('.card-s')){place(sel,pool);sel.classList.remove('sel');sel=null;}});
+    cards.forEach(c=>{let sx=null,sy,moved=false;
+      c.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;moved=false;c.setPointerCapture(e.pointerId);});
+      c.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;c.classList.add('drag');const k=scale();c.style.transform='translate('+dx/k+'px,'+dy/k+'px)';
+        c.style.visibility='hidden';const u=document.elementFromPoint(e.clientX,e.clientY);c.style.visibility='';zones.forEach(z=>z.classList.toggle('over',!!u&&z.contains(u)));});
+      c.addEventListener('pointerup',e=>{if(sx==null)return;sx=null;c.classList.remove('drag');c.style.transform='';zones.forEach(z=>z.classList.remove('over'));
+        if(moved){c.style.visibility='hidden';const u=document.elementFromPoint(e.clientX,e.clientY);c.style.visibility='';const z=u&&u.closest('.zone,.sortpool');if(z&&so.contains(z))place(c,z.classList.contains('zone')?z.querySelector('.drop'):pool);}
+        else{if(sel===c){c.classList.remove('sel');sel=null;}else{if(sel)sel.classList.remove('sel');sel=c;c.classList.add('sel');}}});
+      c.addEventListener('pointercancel',()=>{sx=null;c.classList.remove('drag');c.style.transform='';});});
+  });
+  // mirror canvas
+  const cv=document.getElementById('mirror');
+  if(cv){const ctx=cv.getContext('2d');let mirror=true,last=null;
+    const css=getComputedStyle(document.documentElement);
+    const grid=()=>{ctx.clearRect(0,0,cv.width,cv.height);ctx.strokeStyle='#2c3f4c';ctx.lineWidth=1;
+      for(let x=0;x<=cv.width;x+=26){ctx.beginPath();ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,cv.height);ctx.stroke();}
+      for(let y=0;y<=cv.height;y+=26){ctx.beginPath();ctx.moveTo(0,y+.5);ctx.lineTo(cv.width,y+.5);ctx.stroke();}
+      ctx.strokeStyle='#d6aa52';ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(260,0);ctx.lineTo(260,cv.height);ctx.stroke();ctx.setLineDash([]);};
+    grid();
+    const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];};
+    const seg=(a,b)=>{ctx.strokeStyle='#ece6d8';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      if(mirror){ctx.beginPath();ctx.moveTo(520-a[0],a[1]);ctx.lineTo(520-b[0],b[1]);ctx.stroke();}};
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);last=pos(e);seg(last,last);});
+    cv.addEventListener('pointermove',e=>{if(!last)return;const p=pos(e);seg(last,p);last=p;});
+    const end=()=>{last=null;};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+    document.getElementById('mClear').onclick=grid;
+    const mb=document.getElementById('mMirror');mb.onclick=()=>{mirror=!mirror;mb.textContent='Mirror: '+(mirror?'on':'off');mb.setAttribute('aria-pressed',mirror);};}
+  // design lab
+  const lab=document.getElementById('labSvg');
+  if(lab){const ids=['labShape','labL','labW','labT','labG','labV'].map(x=>document.getElementById(x));
+    const NS='http://www.w3.org/2000/svg';
+    const halfW=(shape,t,W)=>shape==='tri'?W/2*t:shape==='diamond'?(t<0.7?W/2*t/0.7:W/2*(1-(t-0.7)/0.3*0.75)):W/2*Math.sin(Math.PI*Math.pow(t,1.4));
+    const draw=()=>{const shape=ids[0].value,L=Math.max(.25,+ids[1].value||0),W=Math.max(.125,+ids[2].value||0),T=Math.max(.1,+ids[3].value||0),G=Math.max(0,+ids[4].value||0),V=Math.max(0,Math.min(4,Math.round((+ids[5].value||0)/2)*2));
+      const s=Math.min(90,400/(L+G),240/W),cx=135,top=24,N=80;let pts=[],area=0;
+      for(let k=0;k<=N;k++){const t=k/N,h=halfW(shape,t,W);pts.push([cx+h*s,top+t*L*s]);area+=h*2*(L/N)*(k===0||k===N?.5:1);}
+      const left=pts.slice().reverse().map(p=>[2*cx-p[0],p[1]]);
+      const tw=.25;const tang=G>0?`<rect x="${cx-tw/2*s}" y="${top+L*s-2}" width="${tw*s}" height="${G*s+2}" fill="#d6aa52"/>`:'';
+      let vents='';const vr=.125;const vpos=[[.62,.5],[.42,.32]];
+      for(let v=0;v<V/2;v++){const [t,f]=vpos[v];const h=halfW(shape,t,W);vents+=`<circle cx="${cx-h*f*s}" cy="${top+t*L*s}" r="${vr*s}" fill="#203039"/><circle cx="${cx+h*f*s}" cy="${top+t*L*s}" r="${vr*s}" fill="#203039"/>`;}
+      let g='';const step=s/4;for(let x=cx%step;x<=270;x+=step)g+=`<line x1="${x}" y1="0" x2="${x}" y2="450" stroke="#2c3f4c"/>`;for(let y=top%step;y<=450;y+=step)g+=`<line x1="0" y1="${y}" x2="270" y2="${y}" stroke="#2c3f4c"/>`;
+      lab.innerHTML=g+`<path d="M${pts.map(p=>p.join(' ')).join(' L')} L${left.map(p=>p.join(' ')).join(' L')} Z" fill="#d6aa52"/>`+tang+vents+`<line x1="${cx}" y1="8" x2="${cx}" y2="445" stroke="#ece6d8" stroke-dasharray="5 4" opacity=".6"/>`;
+      const total=area+tw*G-V*Math.PI*vr*vr;const grams=total*6.4516*(T/10)*7.9;const gr=grams*15.432;const ratio=L/W;
+      document.getElementById('labOut').innerHTML=[['Length : width',ratio.toFixed(1)+' : 1'],['Surface area',total.toFixed(2)+' sq in'],['Weight',grams.toFixed(1)+' g'],['Weight',Math.round(gr)+' grains']].map(r=>`<div style="grid-template-columns:1fr 1fr;font-size:20px"><span>${r[0]}</span><span class="t" style="text-align:right">${r[1]}</span></div>`).join('');
+      const n=[];
+      if(ratio<1.8)n.push('Short and wide: it will catch more wind.');else if(ratio>3.5)n.push('Very narrow: hard to shape from a spoon and may bend.');else if(ratio>=2&&ratio<=3)n.push('Ratio is in the 2 : 1 to 3 : 1 range.');else n.push('Ratio is close to the 2 : 1 to 3 : 1 range.');
+      if(W>1.5)n.push('Wider than most spoon bowls.');if(L>3)n.push('Longer than most spoon bowls.');if(T<1)n.push('Metal under 1 mm bends easily.');
+      if(gr<75)n.push('Very light: the arrow may wobble.');else if(gr<=150)n.push('Light to typical point weight.');else if(gr<=250)n.push('Heavy: more stable, but more drop.');else n.push('Very heavy: expect a lot of drop. Check with your teacher.');
+      document.getElementById('labNotes').innerHTML=n.map(x=>`<li style="font-size:18px">${x}</li>`).join('');};
+    ids.forEach(x=>x.addEventListener('input',draw));draw();}
+  // ===== review deck logic =====
+  const D={"fc": [{"t": "Ikigai", "d": "A Japanese idea from Okinawa meaning \"a reason for being\": the place where what you love, what you're good at, what the world needs and what you can be paid for all overlap.", "us": [1], "s": false}, {"t": "The four pillars of Ikigai", "d": "What you love, what you are good at, what the world needs, and what you can be paid for.", "us": [1], "s": false}, {"t": "Flow state", "d": "Being so absorbed in an activity that time seems to disappear. A clue to what you love.", "us": [1], "s": false}, {"t": "Collective intelligence", "d": "A team thinking better together than any one member could alone, through trust, listening and shared responsibility.", "us": [2], "s": false}, {"t": "Active listening", "d": "Focusing on understanding the speaker, and checking that you did, before you respond.", "us": [2], "s": false}, {"t": "Role flexibility", "d": "Switching roles when the team needs it instead of sticking to \"my job.\"", "us": [2], "s": false}, {"t": "Amor Fati", "d": "\"Love of fate.\" Accepting and even embracing everything that happens, including setbacks, as fuel for growth.", "us": [3, 9], "s": true}, {"t": "Mind as fire", "d": "Marcus Aurelius's image: as a fire turns whatever is thrown on it into flame, the mind can turn obstacles into fuel.", "us": [3], "s": false}, {"t": "The Gratitude Formula", "d": "\"I am grateful for [setback] because it forced me to build [virtue or opportunity].\"", "us": [3], "s": false}, {"t": "Dichotomy of Control", "d": "Epictetus's idea that some things are up to us (effort, attitude, response) and some are not (outcomes, other people, the wind). Put your energy into the first group.", "us": [3, 8], "s": true}, {"t": "Problem Solving Kid", "d": "Someone who finds the root cause, makes a plan, acts on it and checks progress. Balances thinking and doing.", "us": [4], "s": false}, {"t": "Mr. Go Getter", "d": "Someone who charges into action without stopping to find the root cause.", "us": [4], "s": false}, {"t": "Logic tree", "d": "A diagram that breaks a problem into branches that don't overlap and leave nothing out.", "us": [4], "s": false}, {"t": "Root cause", "d": "The underlying reason a problem keeps happening, as opposed to the symptoms you see on the surface.", "us": [4], "s": false}, {"t": "Moonshot", "d": "A project that combines a huge problem, a radical solution and a breakthrough technology that makes it possible.", "us": [5], "s": false}, {"t": "10x thinking", "d": "Aiming to be ten times better instead of 10% better, which forces you to rethink the problem from scratch.", "us": [5], "s": false}, {"t": "Memento Mori", "d": "\"Remember you must die.\" Reflecting on limited time to drop small worries and act on what matters.", "us": [6], "s": false}, {"t": "The Life Grid", "d": "A picture of an 80-year life as about 4,000 weeks, used to build awareness of time.", "us": [6], "s": false}, {"t": "Anxiety triage", "d": "Sorting worries into Tier 1 Noise (out of your control), Tier 2 Partial influence, and Tier 3 Signal (fully yours).", "us": [6], "s": false}, {"t": "The View from Above", "d": "Zooming out from your desk to the galaxy to shrink small worries and see what really matters.", "us": [6], "s": false}, {"t": "PDSA", "d": "Plan, Do, Study, Act: a cycle for testing one change at a time and learning from the result.", "us": [7], "s": true}, {"t": "Countermeasure", "d": "The one specific change you choose to fix a problem, then test in the next PDSA cycle.", "us": [7], "s": true}, {"t": "Hansei", "d": "Honest self-reflection in four steps: Recognize, Own it, Root cause, Plan for change.", "us": [5, 7], "s": true}, {"t": "Kaizen", "d": "Continuous improvement through small, steady changes that add up over time.", "us": [7], "s": true}, {"t": "Premeditatio Malorum", "d": "The Stoic practice, taught by Seneca, of picturing what could go wrong ahead of time so it can't shake you.", "us": [8], "s": true}, {"t": "Pre-mortem", "d": "Imagining a project has already failed, listing the likely reasons, and planning to prevent them.", "us": [8], "s": true}, {"t": "Kintsugi", "d": "The Japanese art of repairing broken pottery with gold (\"kin\" gold, \"tsugi\" joinery), so the break becomes the most valued part.", "us": [9], "s": true}, {"t": "Wabi-sabi", "d": "Seeing beauty in things that are impermanent, imperfect and incomplete.", "us": [9], "s": true}, {"t": "Reaction vs. Response", "d": "A reaction is automatic. A response is chosen after a pause, by asking what is up to you.", "us": [9], "s": true}, {"t": "The obstacle is the way", "d": "Marcus Aurelius's idea that what blocks your path shows you the path: the obstacle tells you what to work on.", "us": [9], "s": true}, {"t": "Chosen, not sought", "d": "Cato's archer: the real goal is to aim as well as you can. Hitting the target is something to prefer, not what you measure yourself by.", "us": [10], "s": true}], "links": {"counter+hansei": "Step 4 of Hansei, Plan for Change, ends with a countermeasure: one concrete thing you will do differently.", "counter+pdsa": "The countermeasure is what you Plan. The next cycle's Do and Study tell you if it worked.", "kaizen+pdsa": "Each PDSA cycle is one small improvement. Repeating cycles is Kaizen.", "hansei+kaizen": "Hansei finds what to improve. Kaizen is the habit of improving it a little every time.", "hansei+pdsa": "Hansei is how you Study honestly. Without it, the cycle just repeats the same mistake.", "premed+premortem": "A pre-mortem is the team version of Premeditatio Malorum: Seneca's habit turned into a planning tool.", "pdsa+premortem": "The risks a pre-mortem finds go straight into the Plan step of your next cycle.", "counter+premortem": "Each likely cause of failure gets its own countermeasure before the project starts.", "doc+premed": "Picture what could go wrong, then sort it: prepare for what's up to you and accept what isn't.", "chosen+doc": "The aim is up to you and the hit is not. That's why the hit is chosen, not sought.", "doc+react": "Asking \"what is up to me right now?\" is the pause that turns a reaction into a response.", "kintsugi+wabi": "Wabi-sabi is the way of seeing: nothing is perfect or finished. Kintsugi is what you do about it.", "amor+kintsugi": "Amor Fati says love the break. Kintsugi fills it with gold so everyone can see it.", "amor+obstacle": "If the obstacle is the way forward, you have a reason to love it instead of resenting it.", "counter+obstacle": "The obstacle shows you exactly what to change. That change is your countermeasure.", "hansei+kintsugi": "Hansei finds the crack and its cause. Kintsugi honors the repair instead of hiding it.", "amor+react": "Amor Fati is the response you choose after the pause, in place of anger or blame.", "amor+chosen": "If you only own the aim, you can accept wherever the arrow lands.", "chosen+hansei": "Judge the setback by your aim. Hansei asks what in your aim you can improve.", "premed+react": "If you've already pictured the setback, you're more likely to respond than react when it comes."}, "terms": [["pdsa", "PDSA"], ["counter", "Countermeasure"], ["hansei", "Hansei"], ["kaizen", "Kaizen"], ["premed", "Premeditatio Malorum"], ["premortem", "Pre-mortem"], ["doc", "Dichotomy of Control"], ["kintsugi", "Kintsugi"], ["wabi", "Wabi-sabi"], ["react", "Reaction vs. Response"], ["amor", "Amor Fati"], ["obstacle", "The obstacle is the way"], ["chosen", "Chosen, not sought"]], "venn": [{"id": "vIkigai", "r": 105, "circles": [{"k": "love", "label": "What you love", "cx": 200, "cy": 135, "lx": 200, "ly": 62}, {"k": "good", "label": "Good at", "cx": 135, "cy": 200, "lx": 68, "ly": 205}, {"k": "needs", "label": "World needs", "cx": 265, "cy": 200, "lx": 326, "ly": 205}, {"k": "paid", "label": "Paid for", "cx": 200, "cy": 265, "lx": 200, "ly": 345}], "overlaps": [{"t": "Passion", "x": 148, "y": 150, "need": ["love", "good"]}, {"t": "Mission", "x": 252, "y": 150, "need": ["love", "needs"]}, {"t": "Profession", "x": 148, "y": 262, "need": ["good", "paid"]}, {"t": "Vocation", "x": 252, "y": 262, "need": ["needs", "paid"]}], "center": {"t": "Ikigai", "x": 200, "y": 207}, "all": "<h3>All four pillars<\/h3><p>This is Ikigai: a reason for being. Shohei Ohtani used his Mandalat goal chart to line up all four.<\/p>", "missing": {"paid": "<h3>Missing: paid for<\/h3><p>Fulfilled but unpaid. You love it, you're good at it and it helps, but you can't live on it.<\/p>", "love": "<h3>Missing: what you love<\/h3><p>Wealthy but empty. It pays and it's useful, but it doesn't light you up.<\/p>", "needs": "<h3>Missing: world needs<\/h3><p>Satisfied but not useful. It works for you, but nobody else is better off.<\/p>", "good": "<h3>Missing: good at<\/h3><p>Excited but uncertain. You care and there's demand, but you can't deliver yet.<\/p>"}}, {"id": "vMoon", "r": 112, "circles": [{"k": "p", "label": "Huge problem", "cx": 200, "cy": 150, "lx": 200, "ly": 70}, {"k": "s", "label": "Radical solution", "cx": 142, "cy": 250, "lx": 100, "ly": 300}, {"k": "t", "label": "Breakthrough tech", "cx": 258, "cy": 250, "lx": 300, "ly": 300}], "overlaps": [], "center": {"t": "Moonshot", "x": 200, "y": 222}, "all": "<h3>All three circles<\/h3><p>A huge problem affecting millions, a solution that sounds like science fiction, and a real technology that makes it possible. That's a moonshot.<\/p>", "missing": {"p": "<h3>Missing: huge problem<\/h3><p>Impressive technology that nobody needs. A cool gadget, not a moonshot.<\/p>", "s": "<h3>Missing: radical solution<\/h3><p>Just a 10% improvement. Useful, but the same path everyone else is on.<\/p>", "t": "<h3>Missing: breakthrough technology<\/h3><p>Science fiction. A wish with no reason to believe it can be built.<\/p>"}}], "zoom": [["Desk", "One bad quiz grade fills your whole view."], ["School", "One quiz, among hundreds of students and dozens of classes."], ["City", "Hundreds of thousands of people, each with their own worries today."], ["Planet", "Eight billion people. The quiz doesn't register."], ["Galaxy", "What still matters from here? Not the grade. Your character, your people and your purpose."]], "quiz": [{"q": "Where does Ikigai come from?", "o": ["Okinawa, Japan", "Kyoto, Japan", "Athens, Greece", "Rome, Italy"], "w": "Ikigai comes from Okinawa, one of the world's \"Blue Zones.\""}, {"q": "Which is NOT one of the four Ikigai pillars?", "o": ["What makes you famous", "What you love", "What the world needs", "What you can be paid for"], "w": "The fourth pillar is what you are good at."}, {"q": "You love your work and you're good at it, but no one will pay for it. You are…", "o": ["Fulfilled but unpaid", "Wealthy but empty", "At your Ikigai", "On a moonshot"], "w": "One missing pillar means no Ikigai yet."}, {"q": "Active listening means…", "o": ["Focusing on understanding the speaker before you respond", "Staying quiet until it's your turn", "Agreeing with everything", "Taking the most notes"], "w": "Waiting to talk isn't listening."}, {"q": "Amor Fati means…", "o": ["Loving your fate, including the setbacks", "Remembering you will die", "Imagining what could go wrong", "Repairing with gold"], "w": "Amor Fati: love of one's fate."}, {"q": "Marcus Aurelius compares the mind facing obstacles to…", "o": ["A fire that turns what's thrown on it into fuel", "A wall that blocks everything", "A river that goes around rocks", "A mirror"], "w": "The fire burns higher with whatever is added."}, {"q": "Which is the Gratitude Formula?", "o": ["\"I am grateful for [setback] because it forced me to build [virtue].\"", "\"I am sorry for [setback] and it won't happen again.\"", "\"Next time I will avoid [setback].\"", "\"[Setback] wasn't my fault because…\""], "w": "It reframes the setback as the cause of a strength."}, {"q": "What did James Dyson do with 5,126 failed prototypes?", "o": ["Treated each one as necessary data", "Hid them from investors", "Blamed his team", "Gave up on the first design"], "w": "An Amor Fati case study: failure as fuel."}, {"q": "Mr. Go Getter…", "o": ["Charges into action without finding the root cause", "Plans forever and never acts", "Blames his teammates", "Balances thinking and acting"], "w": "Balancing thinking and acting is the Problem Solving Kid."}, {"q": "A good logic tree has branches that…", "o": ["Don't overlap and leave nothing out", "Are as numerous as possible", "Are sorted alphabetically", "All lead to the same answer"], "w": "No overlaps, no gaps."}, {"q": "\"The team keeps missing deadlines.\" Which is most likely a root cause?", "o": ["No one owns the schedule", "People feel stressed", "The last deadline was missed", "The project is late"], "w": "The others are symptoms."}, {"q": "What are the three circles of a moonshot?", "o": ["Huge problem, radical solution, breakthrough technology", "Passion, mission, vocation", "Plan, do, study", "Big budget, big team, big idea"], "w": "All three must overlap."}, {"q": "Why does Astro Teller say 10x can be easier than 10%?", "o": ["It forces you to start over from the problem instead of tweaking old assumptions", "It costs less money", "It needs fewer people", "Small goals are impossible"], "w": "10% keeps you competing on effort. 10x makes you rethink."}, {"q": "Memento Mori means…", "o": ["Remember you will die, so use your time well", "Love your fate", "Golden repair", "Continuous improvement"], "w": "It builds urgency and perspective, not fear."}, {"q": "About how many weeks are in an 80-year life?", "o": ["About 4,000", "About 400", "About 40,000", "About 1,000"], "w": "The Life Grid shows roughly 4,000 weeks."}, {"q": "Which is a Tier 3 \"Signal\" in anxiety triage?", "o": ["My attitude and next action", "Other people's opinions", "Past mistakes", "The questions on the exam"], "w": "Tier 3 is what is 100% yours."}, {"q": "What does PDSA stand for?", "o": ["Plan, Do, Study, Act", "Prepare, Decide, Start, Assess", "Plan, Design, Sell, Adjust", "Problem, Data, Solution, Action"], "w": "Then the cycle starts again."}, {"q": "Why test only one change per PDSA cycle?", "o": ["So you know which change caused the result", "It's faster", "It uses fewer materials", "It's a class rule"], "w": "Change three things and you can't tell which one worked."}, {"q": "A countermeasure is…", "o": ["The one specific change you choose and then test", "A punishment for a mistake", "A measuring tool", "A backup teammate"], "w": "Specific, aimed at the cause, and testable."}, {"q": "What are the four steps of Hansei, in order?", "o": ["Recognize, Own it, Root cause, Plan for change", "Plan, Do, Study, Act", "Own it, Blame, Fix, Forget", "Recognize, React, Repair, Repeat"], "w": "Hansei ends with a concrete plan."}, {"q": "Why is blaming others not Hansei?", "o": ["Step 2 is taking responsibility for your own part", "Hansei is only for leaders", "Others are never at fault", "It takes too long"], "w": "Own it comes before root cause."}, {"q": "Kaizen means…", "o": ["Small, steady improvements that add up", "One giant leap", "Starting over from scratch", "Golden repair"], "w": "1% better each day compounds."}, {"q": "Who taught Premeditatio Malorum, and why?", "o": ["Seneca, so setbacks couldn't shake him", "Astro Teller, to aim for 10x", "Cato, to hit the target", "Ken Watanabe, to build logic trees"], "w": "Picture the setback first and it loses its shock."}, {"q": "A pre-mortem is…", "o": ["Imagining the project already failed and listing why", "Reviewing a project after it fails", "A test of the prototype", "A celebration before launch"], "w": "It happens before you start."}, {"q": "In archery, which of these is up to you?", "o": ["Your stance and your response to a miss", "The wind", "Where the arrow lands", "What others think of your score"], "w": "The dichotomy of control."}, {"q": "What do \"kin\" and \"tsugi\" mean?", "o": ["Gold and joinery", "Broken and bowl", "Love and fate", "Small and change"], "w": "Kintsugi: golden repair."}, {"q": "What are the three \"I\" words of wabi-sabi?", "o": ["Impermanent, imperfect, incomplete", "Important, intense, immediate", "Ideal, intact, infinite", "Inspired, improved, invented"], "w": "Nothing lasts, nothing is perfect, nothing is finished."}, {"q": "What is the difference between a reaction and a response?", "o": ["A reaction is automatic. A response is chosen after a pause.", "A reaction is slower", "They are the same", "A response is more emotional"], "w": "The pause is where you ask what is up to you."}, {"q": "Who said \"the obstacle is the way,\" and what does it mean?", "o": ["Marcus Aurelius: the block itself shows the path forward", "Seneca: avoid every obstacle", "Epictetus: ignore what you can't control", "Cato: always hit the target"], "w": "What stands in the way becomes the way."}, {"q": "According to Cato, what is the archer's real goal?", "o": ["To do everything in their power to aim well", "To hit the bullseye every time", "To beat the other archers", "To never miss"], "w": "The hit is chosen, not sought."}, {"q": "Which statement treats a goal as chosen, not sought?", "o": ["\"I want the A, so I'll study every night.\"", "\"If I don't get an A, I'm a failure.\"", "\"Only first place counts.\"", "\"My grade is who I am.\""], "w": "Want the target. Own the aim."}]};
+  const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+  const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+  const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+  function goto(id){const k=slides.findIndex(s=>s.dataset.id===id);if(k>=0){if(document.body.classList.contains('ov'))toggleOv(false);show(k);}}
+  document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){e.preventDefault();goto(g.dataset.goto);}});
+  // confidence
+  let conf=store.get('revConf',{});
+  const paintConf=()=>{$$('.light').forEach(l=>{const v=conf[l.dataset.u];l.dataset.v=v||0;});$$('.conf').forEach(c=>$$('button',c).forEach(b=>b.classList.toggle('on',conf[c.dataset.u]==b.dataset.v)));};
+  $$('.conf button').forEach(b=>b.onclick=()=>{conf[b.parentNode.dataset.u]=+b.dataset.v;store.set('revConf',conf);paintConf();});paintConf();
+  // pick (single choice)
+  $$('.pick').forEach(p=>{const bs=$$('button.mbtn',p);bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove('ok','no'));const right=i==+p.dataset.correct;b.classList.add(right?'ok':'no');const r=$('.reveal',p);if(r){r.classList.toggle('on',true);r.innerHTML=(right?'<b>Yes.</b> ':'<b>Not quite.</b> ')+(right?p.dataset.why:(b.dataset.hint||'Try another.'));}});});
+  // order
+  $$('.order').forEach(o=>{const ans=o.dataset.answer.split('|');const pool=el('div','sortpool'),row=el('div','orow');const slots=ans.map((a,i)=>{const s=el('div','oslot','<b>'+(i+1)+'</b>');row.appendChild(s);return s;});
+    const tb=el('div','toolbar','<button class="o-check">Check order</button><button class="o-reset">Reset</button>');const done=el('p','reveal',o.dataset.done||'');
+    o.append(pool,row,tb,done);
+    const chips=ans.map(a=>{const c=el('span','card-s',a);c.style.cursor='pointer';c.onclick=()=>{c.classList.remove('right','wrong');if(c.parentNode===pool){const s=slots.find(s=>!$('.card-s',s));if(s)s.appendChild(c);}else pool.appendChild(c);done.classList.remove('on');};return c;});
+    const reset=()=>{shuf(chips).forEach(c=>{c.classList.remove('right','wrong');pool.appendChild(c);});done.classList.remove('on');};reset();
+    $('.o-reset',tb).onclick=reset;
+    $('.o-check',tb).onclick=()=>{let all=true;slots.forEach((s,i)=>{const c=$('.card-s',s);if(!c){all=false;return;}const ok=c.textContent===ans[i];c.classList.toggle('right',ok);c.classList.toggle('wrong',!ok);if(!ok)all=false;});done.classList.toggle('on',all);};});
+  // match
+  function renderMatch(m,pairs){m.innerHTML='';const L=el('div','mcol'),R=el('div','mcol');const stat=el('p','small muted');let sel=null,n=0;
+    const upd=()=>{stat.textContent=n+' of '+pairs.length+' matched'+(n===pairs.length?'. All matched.':'');};
+    shuf(pairs.map((p,i)=>[p[0],i])).forEach(([t,i])=>{const b=el('button','mbtn',t);b.dataset.i=i;b.onclick=()=>{if(b.classList.contains('ok'))return;$$('.mbtn',L).forEach(x=>x.classList.remove('on'));sel=b;b.classList.add('on');};L.appendChild(b);});
+    shuf(pairs.map((p,i)=>[p[1],i])).forEach(([t,i])=>{const b=el('button','mbtn',t);b.dataset.i=i;b.onclick=()=>{if(b.classList.contains('ok')||!sel)return;if(sel.dataset.i===b.dataset.i){sel.classList.remove('on');sel.classList.add('ok');b.classList.add('ok');sel=null;n++;upd();}else{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500);}};R.appendChild(b);});
+    const g=el('div','mgrid');g.append(L,R);m.append(g,stat);upd();}
+  $$('.match[data-pairs]').forEach(m=>renderMatch(m,JSON.parse(m.dataset.pairs)));
+  const mm=$('#mixMatch');if(mm){const go=()=>renderMatch(mm,shuf(D.fc).slice(0,6).map(c=>[c.t,c.d]));go();$('#mixNew').onclick=go;}
+  // venn
+  D.venn.forEach(v=>{const host=document.getElementById(v.id);if(!host)return;const off=new Set();
+    const svg=el('div','vsvg'),side=el('div','vside');host.append(svg,side);
+    const btns=el('div','chips');const msg=el('div','card');side.append(el('p','small muted','Tap a circle\'s name to switch it off and on.'),btns,msg);
+    const draw=()=>{let h='<svg viewBox="0 0 400 400" style="width:100%;height:100%">';
+      v.circles.forEach(c=>{const o=off.has(c.k);h+=`<circle cx="${c.cx}" cy="${c.cy}" r="${v.r}" fill="#d6aa52" fill-opacity="${o?0.03:0.2}" stroke="${o?'#34495a':'#d6aa52'}" stroke-width="2.5" ${o?'stroke-dasharray="6 5"':''}/>`;});
+      v.circles.forEach(c=>{const o=off.has(c.k);h+=`<text x="${c.lx}" y="${c.ly}" text-anchor="middle" font-size="15" font-weight="700" fill="${o?'#5d6b73':'#ece6d8'}">${c.label}</text>`;});
+      (v.overlaps||[]).forEach(p=>{if(p.need.every(k=>!off.has(k)))h+=`<text x="${p.x}" y="${p.y}" text-anchor="middle" font-size="13" fill="#86b9cc">${p.t}</text>`;});
+      if(!off.size)h+=`<text x="${v.center.x}" y="${v.center.y}" text-anchor="middle" font-size="19" font-weight="700" fill="#d6aa52">${v.center.t}</text>`;
+      svg.innerHTML=h+'</svg>';
+      btns.innerHTML='';v.circles.forEach(c=>{const b=el('button',off.has(c.k)?'':'on',c.label);b.onclick=()=>{off.has(c.k)?off.delete(c.k):off.add(c.k);draw();};btns.appendChild(b);});
+      msg.innerHTML=!off.size?v.all:off.size===1?v.missing[[...off][0]]:'<p>Switch circles back on until only one is missing.</p>';};
+    draw();});
+  // fire
+  const fire=$('#fire');if(fire){const logs=$$('#fireLogs .card-s'),fl=$('#flame'),q=$('#fireQuote');let n=0;logs.forEach(l=>{l.style.cursor='pointer';l.onclick=()=>{l.style.visibility='hidden';n++;fl.setAttribute('transform','translate(150,250) scale('+(0.6+n*0.22)+')');if(n===logs.length)q.classList.add('on');};});
+    $('#fireReset').onclick=()=>{n=0;logs.forEach(l=>l.style.visibility='');fl.setAttribute('transform','translate(150,250) scale(0.6)');q.classList.remove('on');};}
+  // gratitude builder
+  const gf=$('#gf');if(gf){let a=null,b=null;const out=$('#gfOut');const upd=()=>{out.innerHTML='"I am grateful for <b class="sky">'+(a||'[setback]')+'</b> because it forced me to build <b class="brass">'+(b||'[virtue]')+'</b>."';};
+    $$('#gfA button').forEach(x=>x.onclick=()=>{a=x.textContent;$$('#gfA button').forEach(y=>y.classList.toggle('on',y===x));upd();});
+    $$('#gfB button').forEach(x=>x.onclick=()=>{b=x.textContent;$$('#gfB button').forEach(y=>y.classList.toggle('on',y===x));upd();});upd();}
+  // dig to root
+  const dig=$('#dig');if(dig){const items=$$('li',dig);let k=1;const upd=()=>{items.forEach((li,i)=>li.style.display=i<k?'':'none');$('#digBtn').style.display=k>=items.length?'none':'';$('#digEnd').classList.toggle('on',k>=items.length);};
+    $('#digBtn').onclick=()=>{k++;upd();};$('#digReset').onclick=()=>{k=1;upd();};upd();}
+  // life grid
+  const lg=$('#lifeGrid');if(lg){const ctx=lg.getContext('2d'),r=$('#lifeAge');const draw=()=>{const age=+r.value;ctx.clearRect(0,0,lg.width,lg.height);for(let y=0;y<80;y++)for(let w=0;w<52;w++){ctx.fillStyle=y<age?'#d6aa52':'#34495a';ctx.fillRect(w*8,y*5.5,6.5,4);}
+      $('#lifeOut').innerHTML='Age <b>'+age+'</b>: about <b class="brass">'+(age*52).toLocaleString()+'</b> weeks lived, about <b>'+((80-age)*52).toLocaleString()+'</b> left.';};r.oninput=draw;draw();}
+  // cosmic zoom
+  const cz=$('#czRange');if(cz){const draw=()=>{const L=D.zoom[+cz.value];$('#czLevel').textContent=L[0];$('#czText').textContent=L[1];const s=[150,84,40,16,5][+cz.value];const d=$('#czDot');d.style.width=d.style.height=s+'px';d.textContent=s>60?'My worry':'';};cz.oninput=draw;draw();}
+  // kaizen
+  const kz=$('#kzRange');if(kz){const draw=()=>{const d=+kz.value,up=Math.pow(1.01,d),dn=Math.pow(0.99,d);$('#kzDay').textContent=d;$('#kzUp').textContent=up.toFixed(2)+'x';$('#kzDn').textContent=dn.toFixed(2)+'x';$('#kzUpBar').style.width=Math.max(1,up/37.8*100)+'%';$('#kzDnBar').style.width=Math.max(.3,dn/37.8*100)+'%';$('#kzFlatBar').style.width=(1/37.8*100)+'%';};kz.oninput=draw;draw();}
+  // kintsugi
+  const kb=$('#kbowl');if(kb){const cr=$$('.crack',kb);let broken=false;const upd=()=>{const gold=cr.filter(c=>c.classList.contains('gold')).length;$('#kStat').textContent=!broken?'A whole bowl. Nothing to learn from yet.':gold<cr.length?'Tap each crack to repair it with gold. '+gold+' of '+cr.length+' repaired.':'Repaired. The breaks are now the most valuable part.';$('#kDone').classList.toggle('on',broken&&gold===cr.length);};
+    cr.forEach(c=>{const h=c.cloneNode();h.setAttribute('class','hit');h.style.cssText='fill:none;stroke:transparent;stroke-width:30;pointer-events:stroke;cursor:pointer';kb.appendChild(h);h.onclick=()=>{if(broken){c.classList.add('gold');upd();}};});
+    $('#kDrop').onclick=()=>{broken=true;cr.forEach(c=>{c.classList.add('show');c.classList.remove('gold');});upd();};
+    $('#kReset').onclick=()=>{broken=false;cr.forEach(c=>c.classList.remove('show','gold'));upd();};upd();}
+  // flip cards
+  $$('.flip').forEach(f=>f.onclick=()=>f.classList.toggle('on'));
+  // pause gate
+  const pg=$('#pauseBtn');if(pg){pg.onclick=()=>{$('#pauseBefore').style.display='none';$('#pauseAfter').style.display='flex';};$('#pauseReset').onclick=()=>{$('#pauseBefore').style.display='flex';$('#pauseAfter').style.display='none';$$('#pauseAfter .mbtn').forEach(b=>b.classList.remove('ok','no'));$('#pauseAfter .reveal').classList.remove('on');};}
+  // wind
+  const wc=$('#wind');if(wc){const ctx=wc.getContext('2d');let shots=[];const face=()=>{ctx.clearRect(0,0,300,300);[[140,'#203039'],[110,'#2c3f4c'],[80,'#34495a'],[50,'#86b9cc'],[22,'#d6aa52']].forEach(([r,c])=>{ctx.beginPath();ctx.arc(150,150,r,0,7);ctx.fillStyle=c;ctx.fill();});shots.forEach(s=>{ctx.beginPath();ctx.arc(150+s.x,150+s.y,5,0,7);ctx.fillStyle='#16212a';ctx.fill();ctx.strokeStyle='#ece6d8';ctx.lineWidth=2;ctx.stroke();});};
+    const upd=()=>{const hits=shots.filter(s=>Math.hypot(s.x,s.y)<=22).length;$('#wShots').textContent=shots.length;$('#wHits').textContent=hits;$('#wForm').textContent=shots.length?'Perfect, '+shots.length+' of '+shots.length:'—';$('#wMsg').classList.toggle('on',shots.length>=5);};
+    $('#wShoot').onclick=()=>{const g=Math.round(Math.random()*14),dir=Math.random()<.5?-1:1;shots.push({x:dir*g*6.5,y:(Math.random()-.5)*14});$('#wGust').textContent=g+' mph gust from the '+(dir<0?'right':'left');face();upd();};
+    $('#wReset').onclick=()=>{shots=[];$('#wGust').textContent='—';face();upd();};face();upd();}
+  // flashcards
+  const fc=$('#fcCard');if(fc){let known=new Set(store.get('revKnown',[])),filter='all',queue=[],flipped=false;
+    const inF=c=>filter==='all'||(filter==='sum'?c.s:c.us.some(u=>u<=6));
+    const build=()=>{queue=shuf(D.fc.filter(c=>inF(c)&&!known.has(c.t)));flipped=false;draw();};
+    const draw=()=>{const tot=D.fc.filter(inF).length,kn=D.fc.filter(c=>inF(c)&&known.has(c.t)).length;$('#fcStat').textContent=kn+' of '+tot+' known';$('#fcBar').style.width=(tot?kn/tot*100:0)+'%';
+      const c=queue[0];if(!c){fc.innerHTML='<span class="eyebrow">Done</span><p style="font-size:26px">You know every card in this set.</p><p class="small muted">Tap "Start over" to study them again.</p>';$('#fcBtns').style.visibility='hidden';return;}
+      $('#fcBtns').style.visibility=flipped?'visible':'hidden';
+      fc.innerHTML=flipped?'<span class="eyebrow">'+c.t+'</span><p style="font-size:24px;max-width:none">'+c.d+'</p>':'<span class="eyebrow">Unit'+(c.us.length>1?'s ':' ')+c.us.join(' and ')+(c.s?' · Dec 10 term':'')+'</span><p style="font-family:var(--display);font-size:42px;max-width:none">'+c.t+'</p><p class="small muted">Say the definition and an example out loud, then tap to flip.</p>';};
+    fc.onclick=()=>{if(queue.length){flipped=!flipped;draw();}};
+    $('#fcGot').onclick=()=>{const c=queue.shift();known.add(c.t);store.set('revKnown',[...known]);flipped=false;draw();};
+    $('#fcStill').onclick=()=>{queue.push(queue.shift());flipped=false;draw();};
+    $$('#fcFilter button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;$$('#fcFilter button').forEach(x=>x.classList.toggle('on',x===b));build();});
+    $('#fcReset').onclick=()=>{D.fc.filter(inF).forEach(c=>known.delete(c.t));store.set('revKnown',[...known]);build();};build();}
+  // connections
+  const cn=$('#conn');if(cn){let pick=[];const found=new Set();const key=(a,b)=>[a,b].sort().join('+');
+    const upd=()=>{$$('button',cn).forEach(b=>b.classList.toggle('on',pick.includes(b.dataset.k)));$('#connStat').textContent=found.size+' of '+Object.keys(D.links).length+' links found';};
+    D.terms.forEach(t=>{const b=el('button','',t[1]);b.dataset.k=t[0];b.onclick=()=>{if(pick.includes(t[0]))pick=pick.filter(x=>x!==t[0]);else{if(pick.length===2)pick=[];pick.push(t[0]);}
+      const o=$('#connOut');if(pick.length===2){const k=key(pick[0],pick[1]),L=D.links[k];const n=pick.map(p=>D.terms.find(x=>x[0]===p)[1]).join(' + ');if(L){found.add(k);o.innerHTML='<h3>'+n+'</h3><p>'+L+'</p>';}else o.innerHTML='<h3>'+n+'</h3><p class="muted">No link is stored for this pair. Can you make one yourself? Say it out loud to a partner, then try another pair.</p>';}else o.innerHTML='<p class="muted">Tap two terms to see how they connect.</p>';upd();};cn.appendChild(b);});upd();}
+  // planner counters
+  const pl=$('#planner');if(pl){const upd=()=>{const placed=$$('.zone .card-s',pl);const units=new Set(placed.map(c=>c.dataset.u));const t=$('#plTerms'),u=$('#plUnits');t.textContent=placed.length+' / 6 terms';u.textContent=units.size+' / 3 units';t.className=placed.length>=6?'brass':'';u.className=units.size>=3?'brass':'';
+      $('#plMsg').textContent=placed.length>=6&&units.size>=3?'You meet the minimum. Now copy this outline onto paper and add your own story.':'Place at least 6 terms from at least 3 units.';};
+    const mo=new MutationObserver(upd);mo.observe($('.sortpool',pl),{childList:true});$$('.drop',pl).forEach(d=>mo.observe(d,{childList:true}));upd();}
+  // tabs
+  $$('.tabs').forEach(t=>{const bs=$$('button',t),ps=$$('.tabpane',t.parentNode);bs.forEach((b,i)=>b.onclick=()=>{bs.forEach((x,j)=>x.classList.toggle('on',i===j));ps.forEach((p,j)=>p.style.display=i===j?'flex':'none');});bs[0].click();});
+  // quiz
+  const qz=$('#quiz');if(qz){let set=[],k=0,score=0,answered=false;
+    const start=()=>{set=shuf(D.quiz).slice(0,15);k=0;score=0;draw();};
+    const draw=()=>{if(k>=set.length){qz.innerHTML='<span class="eyebrow">Finished</span><p style="font-family:var(--display);font-size:52px">'+score+' / '+set.length+'</p><p>'+(score>=13?'Strong. Use the flashcards to lock in the few you missed.':score>=9?'Solid base. Go back to the units you marked Shaky.':'Start with the unit slides, then try again.')+'</p><div class="toolbar"><button id="qAgain">New 15 questions</button><button data-goto="home">Back to the map</button></div>';$('#qAgain').onclick=start;return;}
+      const q=set[k];answered=false;const opts=shuf(q.o.map((t,i)=>[t,i===0]));
+      qz.innerHTML='<p class="small muted">Question '+(k+1)+' of '+set.length+' · Score '+score+'</p><p style="font-size:27px;max-width:none"><b>'+q.q+'</b></p><div class="mcol" id="qOpts"></div><p class="reveal" id="qWhy"></p><div class="toolbar"><button id="qNext" style="visibility:hidden">Next question</button></div>';
+      opts.forEach(([t,ok])=>{const b=el('button','mbtn',t);b.onclick=()=>{if(answered)return;answered=true;if(ok)score++;b.classList.add(ok?'ok':'no');$$('#qOpts .mbtn').forEach((x,i)=>{if(opts[i][1])x.classList.add('ok');});const w=$('#qWhy');w.innerHTML=(ok?'<b>Correct.</b> ':'<b>Not quite.</b> ')+q.w;w.classList.add('on');$('#qNext').style.visibility='visible';};$('#qOpts').appendChild(b);});
+      $('#qNext').onclick=()=>{k++;draw();};};
+    start();}
+
+  fit();fromHash();
+})();
+
+
+</script>
+</body>
+</html>
