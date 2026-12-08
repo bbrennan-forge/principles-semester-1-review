@@ -2,7 +2,7 @@
    Sends one snapshot per student to the teacher's Google Apps Script web app.
    Paste the web app's /exec URL into PROGRESS_URL below. While it is empty, nothing is collected. */
 (function(){
-  var PROGRESS_URL = '';
+  var PROGRESS_URL = 'https://script.google.com/macros/s/AKfycbw2Ymxlzu56_cw-ONkf_RBmjw5DkkQ6weUGkLfjP2JCj39K0IYPwqJ-Cy2GWgyYbH7-tA/exec';
   if (!PROGRESS_URL) return;
 
   var LS = {

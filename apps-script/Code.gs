@@ -7,12 +7,15 @@
  */
 
 var SHEET = 'Progress';
+// Only needed when the script is a standalone project (not opened from the Sheet's Extensions menu):
+// paste the Sheet's ID (the long code in its address, between /d/ and /edit).
+var SHEET_ID = '';
 var HEAD = ['Student ID', 'Name', 'First seen', 'Last active', 'Slides visited', 'Slides total', 'Last slide',
             'Cards known', 'Cards total', 'Quiz best', 'Quiz last', 'Quiz total', 'Quiz attempts',
             'U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'U10', 'Detail (JSON)'];
 
 function sheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
   var sh = ss.getSheetByName(SHEET);
   if (!sh) {
     sh = ss.insertSheet(SHEET);
